@@ -1,0 +1,15 @@
+[project]
+name = "aegis-experiments"
+version = "0.8.0"
+requires-python = ">=3.13,<3.14"
+dependencies = ["opentelemetry-sdk>=1.30,<2", "aegis-core", "aegis-gateway", "aegis-tracing", "aegis-evaluators"]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+aegis-core = { workspace = true }
+aegis-gateway = { workspace = true }
+aegis-tracing = { workspace = true }
+aegis-evaluators = { workspace = true }

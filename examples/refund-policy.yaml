@@ -1,0 +1,16 @@
+version: 1
+input:
+  - name: pii_detection
+    action: redact
+  - name: toxicity
+    threshold: 0.85
+    action: escalate
+  - name: topic
+    action: block
+output:
+  - name: schema_validation
+    action: block
+  - name: approval
+    action: escalate
+  - name: business_rules
+    action: block

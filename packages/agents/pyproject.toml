@@ -1,0 +1,13 @@
+[project]
+name = "aegis-agents"
+version = "0.7.0"
+requires-python = ">=3.13,<3.14"
+dependencies = ["aegis-evaluators", "aegis-experiments", "pydantic>=2", "langgraph>=1,<2", "langsmith>=0.4,<1"]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+aegis-evaluators = { workspace = true }
+aegis-experiments = { workspace = true }

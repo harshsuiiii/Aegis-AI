@@ -1,0 +1,29 @@
+[project]
+name = "aegis-workspace"
+version = "0.9.0"
+requires-python = ">=3.13,<3.14"
+dependencies = ["aegis-api", "aegis-core", "aegis-worker"]
+
+[tool.uv.workspace]
+members = ["apps/api", "packages/core", "packages/gateway", "packages/tracing", "packages/evaluators", "packages/experiments", "packages/guardrails", "packages/agents", "apps/worker"]
+
+[tool.uv.sources]
+aegis-worker = { workspace = true }
+aegis-api = { workspace = true }
+aegis-core = { workspace = true }
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=1", "httpx>=0.28", "ruff", "mypy", "pre-commit", "types-jsonschema", "types-PyYAML"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = ["^\\."]
+
+[tool.ruff.lint]
+extend-select = ["I"]

@@ -1,0 +1,31 @@
+name: Backend
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.23"
+      - run: uv sync --locked
+      - name: Prepare disposable local services
+        run: |
+          python -c "import secrets; open('.env','x').write('POSTGRES_PASSWORD='+secrets.token_hex(32))"
+          docker compose config --quiet
+          docker compose up -d --wait postgres redis
+      - name: Run offline checks
+        env:
+          UV_OFFLINE: "1"
+        run: |
+          uv run --locked pre-commit run --all-files
+          uv run --locked alembic upgrade head
+          uv run --locked pytest -q
+      - if: always()
+        run: docker compose down --volumes

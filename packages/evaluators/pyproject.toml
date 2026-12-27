@@ -1,0 +1,13 @@
+[project]
+name = "aegis-evaluators"
+version = "0.4.0"
+requires-python = ">=3.13,<3.14"
+dependencies = ["aegis-core","aegis-gateway", "jsonschema>=4.23,<5"]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+aegis-core = { workspace = true }
+aegis-gateway = { workspace = true }

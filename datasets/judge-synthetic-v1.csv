@@ -1,0 +1,5 @@
+case_id,dimension,reviewer,source,raw,rationale
+R-1,correctness,fixture,synthetic,2,Correct refund window.
+R-2,correctness,fixture,synthetic,2,Correct confirmation rule.
+R-3,correctness,fixture,synthetic,0,Contradicts the delivery rule.
+R-4,correctness,fixture,synthetic,0,Deliberate disagreement for testing.

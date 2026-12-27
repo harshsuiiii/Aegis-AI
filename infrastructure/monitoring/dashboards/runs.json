@@ -1,0 +1,263 @@
+{
+  "uid": "aegis-runs",
+  "title": "Aegis · Local operations",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Waiting jobs",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "aegis-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "aegis_queue_depth",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "aegis-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Cases per second",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "aegis-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(aegis_cases_total[1m])",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "aegis-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Jobs by state",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "aegis-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "aegis_jobs",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "aegis-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Mean job seconds",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "aegis-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(aegis_job_seconds_total[5m]) / rate(aegis_jobs_ended_total[5m])",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "aegis-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Failures and retries",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "aegis-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "{__name__=~\"aegis_(job_failures|job_retries|errors)_total\"}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "aegis-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Reported tokens",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "aegis-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "{__name__=~\"aegis_(input|output)_tokens_total\"}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "aegis-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Reported USD",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "aegis-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "aegis_cost_usd_total",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "aegis-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Requests without prices",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "aegis-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "aegis_unpriced_total",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "aegis-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Generation requests per second",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "aegis-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(aegis_requests_total[1m])",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "aegis-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Mean generation seconds",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "aegis-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(aegis_request_seconds_total[5m]) / rate(aegis_requests_total[5m])",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "aegis-prom"
+          }
+        }
+      ]
+    }
+  ]
+}
