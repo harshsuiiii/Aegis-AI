@@ -1,0 +1,41 @@
+name: Local fixture release check
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Synthetic candidate
+        type: choice
+        options: [pass, fail, incomplete]
+        default: pass
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.23"
+      - name: Prepare disposable API
+        run: |
+          uv sync --locked
+          python -c "import secrets; open('.env','x').write('POSTGRES_PASSWORD='+secrets.token_hex(32))"
+          docker compose up -d --wait postgres redis
+          uv run --locked alembic upgrade head
+      - name: Run the selected release check
+        env:
+          SCENARIO: ${{ inputs.scenario }}
+        run: |
+          .venv/bin/python -m uvicorn aegis_api.main:create_app --factory --no-access-log --port 18081 &
+          api=$!
+          trap 'kill "$api"' EXIT
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:18081/ready
+          .venv/bin/python examples/dashboard.py
+          .venv/bin/python examples/release.py --scenario "$SCENARIO"
+      - if: always()
+        run: docker compose down --volumes

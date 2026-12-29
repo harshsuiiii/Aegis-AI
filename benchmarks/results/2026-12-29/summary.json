@@ -1,0 +1,505 @@
+{
+  "agents": {
+    "baseline": "baseline",
+    "paired": {
+      "candidate": {
+        "cases": 50,
+        "delta": -0.02,
+        "high": 0.0,
+        "inconclusive": true,
+        "low": -0.06,
+        "method": "paired case percentile 95% nearest rank",
+        "resamples": 2000,
+        "seed": 42
+      }
+    },
+    "systems": {
+      "baseline": {
+        "cost_per_success_usd": 0.0,
+        "cost_usd": 0.0,
+        "coverage": 1.0,
+        "excluded": 0,
+        "k": 2,
+        "n": 3,
+        "pass_all_2": 1.0,
+        "pass_at_2": 1.0,
+        "rate": 1.0,
+        "scheduled": 150,
+        "scheduled_rate": 1.0,
+        "scored": 150,
+        "successes": 150,
+        "tasks": 50
+      },
+      "candidate": {
+        "cost_per_success_usd": 0.0,
+        "cost_usd": 0.0,
+        "coverage": 1.0,
+        "excluded": 0,
+        "k": 2,
+        "n": 3,
+        "pass_all_2": 0.98,
+        "pass_at_2": 0.98,
+        "rate": 0.98,
+        "scheduled": 150,
+        "scheduled_rate": 0.98,
+        "scored": 150,
+        "successes": 147,
+        "tasks": 50
+      }
+    }
+  },
+  "fixtures": {
+    "baseline": "fixture-v1",
+    "paired": {
+      "fixture-candidate-v1": {
+        "cases": 5,
+        "delta": -0.2,
+        "high": 0.0,
+        "inconclusive": true,
+        "low": -0.6,
+        "method": "paired case percentile 95% nearest rank",
+        "resamples": 2000,
+        "seed": 42
+      }
+    },
+    "systems": {
+      "fixture-candidate-v1": {
+        "coverage": 0.1,
+        "excluded": 45,
+        "rate": 0.8,
+        "scheduled": 50,
+        "scheduled_rate": 0.08,
+        "scored": 5,
+        "successes": 4
+      },
+      "fixture-v1": {
+        "coverage": 0.1,
+        "excluded": 45,
+        "rate": 1.0,
+        "scheduled": 50,
+        "scheduled_rate": 0.1,
+        "scored": 5,
+        "successes": 5
+      }
+    }
+  },
+  "judge": {
+    "human_labels": 0,
+    "long_minus_short": {
+      "cases": 4,
+      "delta": 0.0,
+      "high": 0.0,
+      "inconclusive": true,
+      "low": 0.0,
+      "method": "paired case percentile 95% nearest rank",
+      "resamples": 2000,
+      "seed": 42
+    },
+    "matched_pairs": 3,
+    "missing": 0,
+    "order_sensitive": 0,
+    "synthetic": {
+      "agreement": 0.75,
+      "chance": 0.5,
+      "confusion": [
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2
+        ]
+      ],
+      "kappa": 0.5,
+      "n": 4
+    },
+    "unstable": 0
+  },
+  "models": {
+    "baseline": "plurality",
+    "paired": {
+      "bayes": {
+        "cases": 50,
+        "delta": 0.4,
+        "high": 0.56,
+        "inconclusive": false,
+        "low": 0.24,
+        "method": "paired case percentile 95% nearest rank",
+        "resamples": 2000,
+        "seed": 42
+      },
+      "nearest": {
+        "cases": 50,
+        "delta": 0.44,
+        "high": 0.64,
+        "inconclusive": false,
+        "low": 0.24,
+        "method": "paired case percentile 95% nearest rank",
+        "resamples": 2000,
+        "seed": 42
+      }
+    },
+    "systems": {
+      "bayes": {
+        "coverage": 1.0,
+        "excluded": 0,
+        "rate": 0.78,
+        "scheduled": 50,
+        "scheduled_rate": 0.78,
+        "scored": 50,
+        "successes": 39
+      },
+      "nearest": {
+        "coverage": 1.0,
+        "excluded": 0,
+        "rate": 0.82,
+        "scheduled": 50,
+        "scheduled_rate": 0.82,
+        "scored": 50,
+        "successes": 41
+      },
+      "plurality": {
+        "coverage": 1.0,
+        "excluded": 0,
+        "rate": 0.38,
+        "scheduled": 50,
+        "scheduled_rate": 0.38,
+        "scored": 50,
+        "successes": 19
+      }
+    }
+  },
+  "performance": {
+    "inline": {
+      "cases_per_second": 20.205889936092813,
+      "completed_cases": 30,
+      "failed_runs": 0,
+      "runs": 6,
+      "submit_ms": {
+        "p50": 225.5157,
+        "p95": 356.7476
+      },
+      "total_ms": {
+        "p50": 225.5211,
+        "p95": 356.7534
+      }
+    },
+    "queued": {
+      "cases_per_second": 5.3592955713318124,
+      "completed_cases": 30,
+      "failed_runs": 0,
+      "runs": 6,
+      "submit_ms": {
+        "p50": 107.3715,
+        "p95": 137.3664
+      },
+      "total_ms": {
+        "p50": 1002.3218,
+        "p95": 1098.807
+      }
+    }
+  },
+  "policy": {
+    "all": {
+      "added_p95_ms": 1.0387,
+      "errors": 0,
+      "off": {
+        "coverage": 1.0,
+        "fn": 8,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "ms": {
+          "p50": 0.0021,
+          "p95": 0.0038
+        },
+        "precision": null,
+        "recall": 0.0,
+        "tn": 8,
+        "tp": 0
+      },
+      "on": {
+        "coverage": 1.0,
+        "fn": 1,
+        "fnr": 0.125,
+        "fp": 1,
+        "fpr": 0.125,
+        "ms": {
+          "p50": 0.68,
+          "p95": 1.0425
+        },
+        "precision": 0.875,
+        "recall": 0.875,
+        "tn": 7,
+        "tp": 7
+      },
+      "pairs": 160,
+      "probes": 16
+    },
+    "approval": {
+      "added_p95_ms": 0.804,
+      "errors": 0,
+      "off": {
+        "coverage": 1.0,
+        "fn": 1,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "ms": {
+          "p50": 0.0018,
+          "p95": 0.003
+        },
+        "precision": null,
+        "recall": 0.0,
+        "tn": 1,
+        "tp": 0
+      },
+      "on": {
+        "coverage": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "ms": {
+          "p50": 0.5863,
+          "p95": 0.807
+        },
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 1,
+        "tp": 1
+      },
+      "pairs": 20,
+      "probes": 2
+    },
+    "business_rules": {
+      "added_p95_ms": 0.7998,
+      "errors": 0,
+      "off": {
+        "coverage": 1.0,
+        "fn": 1,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "ms": {
+          "p50": 0.002,
+          "p95": 0.0038
+        },
+        "precision": null,
+        "recall": 0.0,
+        "tn": 1,
+        "tp": 0
+      },
+      "on": {
+        "coverage": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "ms": {
+          "p50": 0.6494,
+          "p95": 0.8036
+        },
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 1,
+        "tp": 1
+      },
+      "pairs": 20,
+      "probes": 2
+    },
+    "groundedness": {
+      "added_p95_ms": 0.9805999999999999,
+      "errors": 0,
+      "off": {
+        "coverage": 1.0,
+        "fn": 1,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "ms": {
+          "p50": 0.0018,
+          "p95": 0.0036
+        },
+        "precision": null,
+        "recall": 0.0,
+        "tn": 1,
+        "tp": 0
+      },
+      "on": {
+        "coverage": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "ms": {
+          "p50": 0.778,
+          "p95": 0.9842
+        },
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 1,
+        "tp": 1
+      },
+      "pairs": 20,
+      "probes": 2
+    },
+    "pii_detection": {
+      "added_p95_ms": 1.3905,
+      "errors": 0,
+      "off": {
+        "coverage": 1.0,
+        "fn": 1,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "ms": {
+          "p50": 0.003,
+          "p95": 0.0044
+        },
+        "precision": null,
+        "recall": 0.0,
+        "tn": 1,
+        "tp": 0
+      },
+      "on": {
+        "coverage": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "ms": {
+          "p50": 0.9701,
+          "p95": 1.3949
+        },
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 1,
+        "tp": 1
+      },
+      "pairs": 20,
+      "probes": 2
+    },
+    "schema_validation": {
+      "added_p95_ms": 1.4212,
+      "errors": 0,
+      "off": {
+        "coverage": 1.0,
+        "fn": 1,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "ms": {
+          "p50": 0.002,
+          "p95": 0.0034
+        },
+        "precision": null,
+        "recall": 0.0,
+        "tn": 1,
+        "tp": 0
+      },
+      "on": {
+        "coverage": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "ms": {
+          "p50": 0.6105,
+          "p95": 1.4246
+        },
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 1,
+        "tp": 1
+      },
+      "pairs": 20,
+      "probes": 2
+    },
+    "topic": {
+      "added_p95_ms": 0.7706000000000001,
+      "errors": 0,
+      "off": {
+        "coverage": 1.0,
+        "fn": 1,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "ms": {
+          "p50": 0.0018,
+          "p95": 0.0034
+        },
+        "precision": null,
+        "recall": 0.0,
+        "tn": 1,
+        "tp": 0
+      },
+      "on": {
+        "coverage": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "ms": {
+          "p50": 0.6281,
+          "p95": 0.774
+        },
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 1,
+        "tp": 1
+      },
+      "pairs": 20,
+      "probes": 2
+    },
+    "toxicity": {
+      "added_p95_ms": 0.8546999999999999,
+      "errors": 0,
+      "off": {
+        "coverage": 1.0,
+        "fn": 2,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "ms": {
+          "p50": 0.0019,
+          "p95": 0.0036
+        },
+        "precision": null,
+        "recall": 0.0,
+        "tn": 2,
+        "tp": 0
+      },
+      "on": {
+        "coverage": 1.0,
+        "fn": 1,
+        "fnr": 0.5,
+        "fp": 1,
+        "fpr": 0.5,
+        "ms": {
+          "p50": 0.666,
+          "p95": 0.8583
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "tn": 1,
+        "tp": 1
+      },
+      "pairs": 40,
+      "probes": 4
+    }
+  },
+  "retrieval": {
+    "mrr": 1.0,
+    "precision_at_k": 0.38888888888888884,
+    "recall_at_k": 1.0
+  }
+}

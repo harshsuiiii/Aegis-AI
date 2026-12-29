@@ -133,13 +133,26 @@ export const pct = (n: number | null) =>
     ? "—"
     : (n * 100).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "%";
 export const outcome = (
-  report: Pick<Comparison, "complete" | "regressions">,
-) =>
-  report.regressions.length
-    ? "Regression detected"
-    : report.complete
-      ? "No regressions"
-      : "Incomplete evidence";
+  report: Pick<Comparison, "complete" | "regressions" | "pairs">,
+) => {
+  if (report.regressions.length) return "Regression detected";
+  if (!report.complete) return "Incomplete evidence";
+  if (report.pairs.some((row) => row.candidate.verdict !== "pass"))
+    return "Candidate failures remain";
+  return "No regressions";
+};
+
+// Case IDs are sorted in the persisted run manifest.
+export function compatible(base: Run, candidate: Run) {
+  return (
+    base.id !== candidate.id &&
+    base.version_id === candidate.version_id &&
+    base.manifest.case_ids.length === candidate.manifest.case_ids.length &&
+    base.manifest.case_ids.every(
+      (id, i) => id === candidate.manifest.case_ids[i],
+    )
+  );
+}
 export const visible = (rows: Pair[], filter: string, search: string) =>
   rows.filter(
     (r) =>

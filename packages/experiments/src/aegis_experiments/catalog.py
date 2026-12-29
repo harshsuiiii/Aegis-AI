@@ -9,6 +9,7 @@ from aegis_core.db import (
     Experiment,
     FrozenCase,
     PromptVersion,
+    Regression,
     Run,
     Scoped,
     Snapshot,
@@ -19,6 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .imports import CaseID, ImportBody, Record, Split, Tag, digest, parse
+from .reports import Conflict
 
 
 class Body(BaseModel):
@@ -140,8 +142,20 @@ class Catalog:
             limit,
         )
 
-    async def publish(self, dataset_id: UUID, body: ImportBody) -> Version:
+    async def publish(
+        self, dataset_id: UUID, body: ImportBody, *, reviewed: bool = False
+    ) -> Version:
         await self.get(Dataset, dataset_id, True)
+        if not reviewed and await self.db.scalar(
+            select(Regression.id)
+            .join(Snapshot, Snapshot.id == Regression.published_id)
+            .where(
+                Regression.project_id == self.project_id,
+                Snapshot.dataset_id == dataset_id,
+            )
+            .limit(1)
+        ):
+            raise Conflict
         rows = parse(body)
         last = await self.db.scalar(
             select(func.max(Snapshot.version)).where(

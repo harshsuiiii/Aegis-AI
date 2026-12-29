@@ -2,12 +2,15 @@
 
 import asyncio
 import logging
+import os
+from pathlib import Path
 from threading import Event, Thread
 from uuid import UUID
 
 from aegis_core.db import Settings
 from aegis_experiments.jobs import consume, dispatch
 from celery import Celery  # type: ignore[import-untyped]
+from celery.signals import heartbeat_sent  # type: ignore[import-untyped]
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
@@ -68,7 +71,13 @@ async def relay(done: Event) -> None:
         await engine.dispose()
 
 
+def heartbeat(**kwargs: object) -> None:
+    Path("/tmp/aegis-heartbeat").touch()
+
+
 def main() -> None:
+    if os.getenv("AEGIS_PACKAGED") == "1":
+        heartbeat_sent.connect(heartbeat)
     done = Event()
     thread = Thread(target=lambda: asyncio.run(relay(done)), daemon=True)
     thread.start()

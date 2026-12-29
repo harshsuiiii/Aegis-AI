@@ -111,6 +111,7 @@ async def scores(
             {
                 "case_id": r.case_id,
                 "trace_id": r.trace_id,
+                "batch_id": r.batch_id,
                 "metric": r.metric,
                 "score": r.score,
                 "verdict": r.verdict,

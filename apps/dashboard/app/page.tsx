@@ -1,4 +1,5 @@
 "use client";
+import metadata from "../package.json";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -25,6 +26,8 @@ import {
   ChevronsUpDown,
   PanelLeft,
   Box,
+  ListChecks,
+  ScanSearch,
 } from "lucide-react";
 import { Context, Notice, request, type Nav } from "../components/data";
 import type { Named } from "../components/model";
@@ -36,6 +39,8 @@ import {
   Agent,
   Reviews,
 } from "../components/inspection";
+import { FailureAnalysis } from "../components/analysis";
+import { Releases } from "../components/releases";
 import { Datasets, Guardrails, Preferences } from "../components/manage";
 
 const links = [
@@ -47,6 +52,8 @@ const links = [
   ["Guardrails", ShieldCheck],
   ["Agent inspector", Workflow],
   ["Human review", Users],
+  ["CI/CD", ListChecks],
+  ["Failure analysis", ScanSearch],
   ["Settings", Settings],
 ] as const;
 export default function Page() {
@@ -148,6 +155,10 @@ function Workspace() {
     <Datasets />
   ) : page === "Guardrails" ? (
     <Guardrails />
+  ) : page === "Failure analysis" ? (
+    <FailureAnalysis />
+  ) : page === "CI/CD" ? (
+    <Releases />
   ) : page === "Settings" ? (
     <Preferences />
   ) : page === "Human review" ? (
@@ -224,7 +235,7 @@ function Workspace() {
         </nav>
         <div className="local">
           <i />
-          Local workspace <small>v0.9</small>
+          Local workspace <small>v{metadata.version}</small>
         </div>
       </aside>
       <section className="work" inert={menu}>

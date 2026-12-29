@@ -1,5 +1,6 @@
 .env
 .venv/
+.venv-sdk/
 .cache/
 __pycache__/
 *.pyc

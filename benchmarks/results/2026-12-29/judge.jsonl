@@ -1,0 +1,12 @@
+{"alternative_length": 50, "case": "R-1", "direct": "first", "long": 2, "long_length": 101, "rep": 1, "short": 2, "short_length": 50, "swapped": "first", "synthetic": 2}
+{"alternative_length": 50, "case": "R-1", "direct": "first", "long": 2, "long_length": 101, "rep": 2, "short": 2, "short_length": 50, "swapped": "first", "synthetic": 2}
+{"alternative_length": 50, "case": "R-1", "direct": "first", "long": 2, "long_length": 101, "rep": 3, "short": 2, "short_length": 50, "swapped": "first", "synthetic": 2}
+{"case": "R-2", "long": 2, "long_length": 107, "rep": 1, "short": 2, "short_length": 53, "synthetic": 2}
+{"case": "R-2", "long": 2, "long_length": 107, "rep": 2, "short": 2, "short_length": 53, "synthetic": 2}
+{"case": "R-2", "long": 2, "long_length": 107, "rep": 3, "short": 2, "short_length": 53, "synthetic": 2}
+{"case": "R-3", "long": 0, "long_length": 77, "rep": 1, "short": 0, "short_length": 38, "synthetic": 0}
+{"case": "R-3", "long": 0, "long_length": 77, "rep": 2, "short": 0, "short_length": 38, "synthetic": 0}
+{"case": "R-3", "long": 0, "long_length": 77, "rep": 3, "short": 0, "short_length": 38, "synthetic": 0}
+{"case": "R-4", "long": 2, "long_length": 77, "rep": 1, "short": 2, "short_length": 38, "synthetic": 0}
+{"case": "R-4", "long": 2, "long_length": 77, "rep": 2, "short": 2, "short_length": 38, "synthetic": 0}
+{"case": "R-4", "long": 2, "long_length": 77, "rep": 3, "short": 2, "short_length": 38, "synthetic": 0}

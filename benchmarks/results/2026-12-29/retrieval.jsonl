@@ -1,0 +1,6 @@
+{"case": "Q-1", "ranked": ["H02", "H01", "H03"], "relevant": ["H02"]}
+{"case": "Q-2", "ranked": ["H03", "H01", "H02"], "relevant": ["H03"]}
+{"case": "Q-3", "ranked": ["H04"], "relevant": ["H04"]}
+{"case": "Q-4", "ranked": ["H05", "H01", "H06"], "relevant": ["H05"]}
+{"case": "Q-5", "ranked": ["H06", "H01", "H05"], "relevant": ["H06"]}
+{"case": "Q-6", "ranked": ["H03", "H01", "H02"], "relevant": ["H01", "H03"]}

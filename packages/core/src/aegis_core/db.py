@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID, uuid4
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import (
     JSON,
@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     postgres_password: SecretStr
     postgres_db: str = "aegis"
+    postgres_host: str = "127.0.0.1"
+    postgres_port: int = Field(default=55432, ge=1, le=65535)
     redis_url: SecretStr = SecretStr("redis://127.0.0.1:56379")
 
     def engine(self) -> AsyncEngine:
@@ -33,8 +35,8 @@ class Settings(BaseSettings):
             "postgresql+asyncpg",
             username="aegis",
             password=self.postgres_password.get_secret_value(),
-            host="127.0.0.1",
-            port=55432,
+            host=self.postgres_host,
+            port=self.postgres_port,
             database=self.postgres_db,
         )
         return create_async_engine(
@@ -318,3 +320,45 @@ class Review(Scoped):
     reviewer: Mapped[str]
     label: Mapped[str]
     rationale: Mapped[str]
+
+
+class ReleaseCheck(Scoped):
+    __tablename__ = "release_checks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["project_id", "baseline", "version_id"],
+            ["runs.project_id", "runs.id", "runs.version_id"],
+        ),
+        ForeignKeyConstraint(
+            ["project_id", "candidate", "version_id"],
+            ["runs.project_id", "runs.id", "runs.version_id"],
+        ),
+    )
+    baseline: Mapped[UUID]
+    candidate: Mapped[UUID]
+    version_id: Mapped[UUID]
+    report: Mapped[dict[str, object]] = mapped_column(JSON)
+
+
+class Regression(Scoped):
+    __tablename__ = "regressions"
+    __table_args__ = (
+        UniqueConstraint("project_id", "case_id"),
+        ForeignKeyConstraint(
+            ["project_id", "trace_id"], ["traces.project_id", "traces.id"]
+        ),
+        ForeignKeyConstraint(
+            ["project_id", "published_id"],
+            ["dataset_versions.project_id", "dataset_versions.id"],
+        ),
+        CheckConstraint(
+            "status IN ('pending','approved','rejected') AND (status = 'approved') = (published_id IS NOT NULL) AND (status = 'pending') = (reviewed_at IS NULL)",
+            name="ck_regression_review",
+        ),
+    )
+    trace_id: Mapped[UUID]
+    case_id: Mapped[str]
+    record: Mapped[dict[str, object]] = mapped_column(JSON)
+    status: Mapped[str]
+    published_id: Mapped[UUID | None]
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

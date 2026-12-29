@@ -1,13 +1,14 @@
 [project]
 name = "aegis-workspace"
-version = "0.9.0"
+version = "0.13.0"
 requires-python = ">=3.13,<3.14"
-dependencies = ["aegis-api", "aegis-core", "aegis-worker"]
+dependencies = ["aegisai", "aegis-api", "aegis-core", "aegis-worker"]
 
 [tool.uv.workspace]
-members = ["apps/api", "packages/core", "packages/gateway", "packages/tracing", "packages/evaluators", "packages/experiments", "packages/guardrails", "packages/agents", "apps/worker"]
+members = ["packages/sdk", "apps/api", "packages/core", "packages/gateway", "packages/tracing", "packages/evaluators", "packages/experiments", "packages/guardrails", "packages/agents", "apps/worker"]
 
 [tool.uv.sources]
+aegisai = { workspace = true }
 aegis-worker = { workspace = true }
 aegis-api = { workspace = true }
 aegis-core = { workspace = true }
@@ -19,6 +20,7 @@ dev = ["pytest>=8", "pytest-asyncio>=1", "httpx>=0.28", "ruff", "mypy", "pre-com
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.mypy]
 strict = true

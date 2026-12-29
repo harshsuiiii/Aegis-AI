@@ -6,9 +6,9 @@ from .config import Rule
 from .rules import REGISTRY
 
 
-def measure(
+def probes(
     toxicity: float = 0.85, groundedness: float = 0.8
-) -> dict[str, dict[str, int | float]]:
+) -> list[tuple[Rule, list[tuple[str, str, bool]]]]:
     valid = '{"decision":"refunded"}'
     examples: list[tuple[Rule, list[tuple[str, str, bool]]]] = [
         (
@@ -48,6 +48,13 @@ def measure(
             [(valid, "S-101", False), (valid, "S-104", True)],
         ),
     ]
+    return examples
+
+
+def measure(
+    toxicity: float = 0.85, groundedness: float = 0.8
+) -> dict[str, dict[str, int | float]]:
+    examples = probes(toxicity, groundedness)
     results: dict[str, dict[str, int | float]] = {}
     for rule, cases in examples:
         counts: dict[str, int | float] = {"tp": 0, "tn": 0, "fp": 0, "fn": 0}

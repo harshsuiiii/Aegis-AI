@@ -1,0 +1,72 @@
+{
+  "agents": "refunds-v1 reset x3 k=2, simulated tool USD, no provider",
+  "client_concurrency": 1,
+  "dirty": true,
+  "files": {
+    "agents": {
+      "rows": 300,
+      "sha256_lf": "f21c93de43af9517a4b76d7826b0b0342f3d0d4c0cf4057b6cb6c77524a9a559"
+    },
+    "fixtures": {
+      "rows": 100,
+      "sha256_lf": "29e61ba82ff7a2603065c9acc7a9da75efd1d018ab0e02a673eb660d6f280987"
+    },
+    "judge": {
+      "rows": 12,
+      "sha256_lf": "5991a440d5bb5b3a9989aa74412cad37b41dd9ea066d4ea906ada57f061a6658"
+    },
+    "models": {
+      "rows": 150,
+      "sha256_lf": "d8bb23c2015db3a3fc003b00cb01f7e89ea4f61815d28a0785c2f0b3f8359856"
+    },
+    "performance": {
+      "rows": 12,
+      "sha256_lf": "1668dc9c1e970fc6202e2462f90cb15d298a1eedfae7c5cfd54bd3012527210a"
+    },
+    "policy": {
+      "rows": 160,
+      "sha256_lf": "25b4030c80e04b5a3e99f4a0431dbce93997f87486d8a8895115f22210c3ab3f"
+    },
+    "retrieval": {
+      "rows": 6,
+      "sha256_lf": "c96d3f28ea6f0b2919056b9ee6ed5401b24ab5ad0ea20090c4e8ba6134c9ef4c"
+    }
+  },
+  "fixtures": "Check order {case_id}, mapped only, one attempt, unpriced",
+  "gaps": [
+    "no live LLM",
+    "no independent human labels",
+    "no held-out split"
+  ],
+  "git_base": null,
+  "equivalent_code_base": "44e939208683cf23ddac6df90fddc7e6d8774f3e",
+  "revision_note": "The original base was superseded by a documentation-only history rewrite. The measured source digest is unchanged.",
+  "host": [
+    "Windows",
+    "11",
+    "AMD64",
+    "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    12,
+    "3.13.1"
+  ],
+  "inputs_sha256_lf": {
+    "datasets/judge-synthetic-v1.csv": "7120ca0a06b43205cd01a464cc7dbb489f7634dc7ed550c82bf7d31b923fb90e",
+    "datasets/refunds-dev-v1.jsonl": "cd8cd62d4a77bfd12de97091e5181d4415647385deff9258542c97ff324e38b0",
+    "packages/agents/src/aegis_agents/refunds-v1.jsonl": "66ac99cf7f6792b2b3eff5a8659736c16cdced8dea5dd2956267752140e6cffc",
+    "pyproject.toml": "0a987a7d7e4431f2db85af2eec10f4371aabca6e07554eae36bebe701301a80e",
+    "uv.lock": "cc8e1e36873152e09e0252d0d2d39d1883749b5a65c2e7ab26cb4af14507ef2c"
+  },
+  "judge": "synthetic fixture correctness raw 0..2, k=1, three repetitions, swapped equal length control",
+  "local_date": "2026-12-29",
+  "models": "one prediction per case, categorical plurality, nearest Hamming vote, naive Bayes alpha=1, alphabetical ties",
+  "performance": "five mapped cases, one worker with two threads, 1 warm-up then 6 alternating pairs, 20 ms polling, 120 s client timeout, unpriced",
+  "policy": "one warm-up per side then ten alternating pairs per probe, defaults, toxicity .85 groundedness .80",
+  "protocol": "development-v1",
+  "region": "local",
+  "retrieval": "handbook lexical k=3, once",
+  "source_sha256_lf": "8ed15a2b3deca8434b1616afbd926039ebd190491d29ba1078d7c11759d84600",
+  "split": "synthetic development only, leave identical facts out together",
+  "timeouts": "1000 ms per detector, no retries. In-process quality suites have no timeout or retries. Queue provider limits in performance rows.",
+  "uncertainty": "paired case means, seed 42, 2000 draws, 95% nearest rank percentile",
+  "utc": "2026-12-28T18:52:46.476197+00:00"
+}

@@ -1,4 +1,5 @@
 "use client";
+import { Diagnosis } from "./analysis";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -267,6 +268,7 @@ export function Inspection({ id }: { id: string }) {
                 )}
             </section>
           )}
+          <Diagnosis key={id} id={id} />
           <Notice query={run} />
           <Notice query={{ ...replay, isPending: replay.isLoading }} />
           {hasReplay && <Ledger audit={audit} />}

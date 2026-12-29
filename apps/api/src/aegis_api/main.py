@@ -20,7 +20,7 @@ from aegis_evaluators.engine import EvaluationRunner
 from aegis_evaluators.graders import standard_registry
 from aegis_evaluators.rag import Handbook
 from aegis_evaluators.storage import save_report
-from aegis_experiments.imports import InvalidImport
+from aegis_experiments.imports import InvalidImport, digest
 from aegis_experiments.reports import Conflict
 from aegis_gateway.providers import Options, Route, routes
 from aegis_gateway.service import permitted
@@ -40,6 +40,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from starlette.exceptions import HTTPException
 
+from .analysis import router as analysis_router
 from .dashboard import router as dashboard_router
 from .dependencies import DB, Name, Owned, ReadProject, WriteProject, require_key
 from .experiments import experiment_router
@@ -155,7 +156,7 @@ def create_app(
 
     app = FastAPI(
         title="AegisAI",
-        version="0.9.0",
+        version="0.11.0",
         lifespan=lifespan,
         responses={s: {"model": Error} for s in (401, 404, 422, 503)},
     )
@@ -366,6 +367,13 @@ def create_app(
             report = await evaluator.run(body, UUID(request.state.request_id))
         except ValueError as exc:
             raise HTTPException(422) from exc
+        if body.config.metric == "judge":
+            fingerprints = {
+                c.case_id: digest([str(project_id), c.model_dump(mode="json")])
+                for c in body.cases
+            }
+            for result in report.results:
+                result.audit["case_digest"] = fingerprints[result.case_id]
         await save_report(db, project_id, report)
         if format == "csv":
             return Response(
@@ -387,6 +395,7 @@ def create_app(
             await save_report(db, project_id, batch)
         return result
 
+    app.include_router(analysis_router)
     app.include_router(dashboard_router)
     app.include_router(policy_router)
     app.include_router(experiment_router(registry, options))

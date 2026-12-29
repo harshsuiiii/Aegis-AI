@@ -1,4 +1,5 @@
 export default {
+  ...(process.env.AEGIS_STANDALONE === "1" ? { output: "standalone" } : {}),
   outputFileTracingRoot: process.cwd(),
   devIndicators: false,
   poweredByHeader: false,

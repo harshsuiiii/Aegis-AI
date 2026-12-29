@@ -2,7 +2,7 @@
   "name": "aegis-dashboard",
   "private": true,
   "type":"module",
-  "version": "0.9.0",
+  "version": "0.14.0",
   "packageManager": "pnpm@11.25.0",
   "scripts": {
     "dev": "next dev --webpack -H 127.0.0.1 -p 13001",

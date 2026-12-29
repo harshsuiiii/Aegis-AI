@@ -2,7 +2,7 @@ import asyncio
 import json
 import logging
 from decimal import Decimal
-from uuid import UUID, uuid4
+from uuid import UUID
 
 import httpx
 import pytest
@@ -115,7 +115,8 @@ async def test_stubbed_http(
 ) -> None:
     pid = await project(client)
     read, write = await key(client, pid, "read"), await key(client, pid, "write")
-    secret = "synthetic-" + uuid4().hex
+    # UUID hex can contain ten consecutive digits and trigger phone masking.
+    secret = f"synthetic-private-marker-{scenario}"
     caplog.set_level(logging.INFO)
     calls = 0
 

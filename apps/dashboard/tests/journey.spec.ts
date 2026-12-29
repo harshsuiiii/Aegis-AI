@@ -1,9 +1,15 @@
 import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
+async function openDemo(page: Page) {
+  await page.goto("/");
+  await page
+    .getByRole("combobox", { name: "Experiment", exact: true })
+    .selectOption({ label: "Refund eligibility" });
+}
 const nav = (page: Page, name: string) =>
   page.getByRole("navigation").getByRole("button", { name, exact: true });
 test("comparison keyboard journey, ledger and export", async ({ page }) => {
-  await page.goto("/");
+  await openDemo(page);
   await expect(page.getByText("Regression detected")).toBeVisible();
   await page.screenshot({ path: "test-results/overview.png", fullPage: true });
   await nav(page, "Experiments").focus();
@@ -34,7 +40,7 @@ test("comparison keyboard journey, ledger and export", async ({ page }) => {
   await expect(page.locator("tbody tr")).toHaveCount(1);
 });
 test("masked evidence, error recovery, project isolation", async ({ page }) => {
-  await page.goto("/");
+  await openDemo(page);
   await expect(page.getByText("Regression detected")).toBeVisible();
   await nav(page, "Traces").click();
   await page.getByText("redact", { exact: true }).first().click();
@@ -62,7 +68,7 @@ test("masked evidence, error recovery, project isolation", async ({ page }) => {
 test("dataset freeze, candidate run, policy validation and independent review", async ({
   page,
 }) => {
-  await page.goto("/");
+  await openDemo(page);
   await expect(page.getByText("Regression detected")).toBeVisible();
   await nav(page, "Datasets").click();
   await page.getByLabel("Import text").fill("bad json");
@@ -121,7 +127,7 @@ test("dataset freeze, candidate run, policy validation and independent review", 
 });
 test("mobile layout and dark theme", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await openDemo(page);
   await expect(page.getByText("Regression detected")).toBeVisible();
   await page.getByLabel("Dark theme").click();
   await expect(page.locator("html")).toHaveClass("dark");
@@ -140,4 +146,49 @@ test("mobile layout and dark theme", async ({ page }) => {
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
+});
+test("CI release check opens the failing candidate case", async ({ page }) => {
+  await openDemo(page);
+  await expect(page.getByText("Regression detected")).toBeVisible();
+  await nav(page, "Experiments").click();
+  await page.getByRole("button", { name: "Run release check" }).click();
+  const rule = page.getByRole("row").filter({ hasText: "policy_violations" });
+  await expect(rule).toContainText("fail");
+  await rule.getByRole("button", { name: "S-104" }).click();
+  await expect(page.getByRole("heading", { name: /S-104/ })).toBeVisible();
+  await page.getByText("Back to CI/CD").click();
+  await expect(rule).toBeVisible();
+  await page.screenshot({ path: "test-results/release.png", fullPage: true });
+  await page.reload();
+  await expect(rule).toContainText("S-104");
+});
+
+test("model limits, failure evidence and review boundary", async ({ page }) => {
+  await openDemo(page);
+  await nav(page, "Experiments").click();
+  await page.getByText("Compare models against limits").click();
+  await page.getByText("Assess models").click();
+  await expect(page.getByText(/Unpriced calls/)).toBeVisible();
+  await page.getByLabel("Optional fixture USD per call").fill("0.01");
+  await page.getByText("Assess models").click();
+  await expect(page.getByText(/fixture-v1 meets all limits/)).toBeVisible();
+  await page.getByRole("button", { name: "Inspect case S-104" }).click();
+  await expect(
+    page.getByText("Refund claim conflicts with eligibility or confirmation"),
+  ).toBeVisible();
+  await page.getByText("Propose regression case").click();
+  await page.getByRole("button", { name: /View .* proposal/ }).click();
+  await expect(page.getByText("S-104 · needs confirmation")).toBeVisible();
+  await page.getByText("Sanitised case").first().click();
+  await page.screenshot({ path: "test-results/analysis.png", fullPage: true });
+  const approve = page
+    .getByRole("button", { name: "Approve and publish" })
+    .first();
+  if (await approve.count()) {
+    page.once("dialog", (dialog) => dialog.dismiss());
+    await approve.click();
+    await expect(approve).toBeEnabled();
+  }
+  await page.getByText("Compare thresholds").click();
+  await expect(page.getByText(/Misses 1 → 0/)).toBeVisible();
 });

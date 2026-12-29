@@ -1,4 +1,6 @@
 "use client";
+import { Recommendation } from "./analysis";
+import { RunCheck } from "./releases";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -20,6 +22,7 @@ import {
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  compatible,
   groups,
   human,
   outcome,
@@ -44,15 +47,14 @@ export function ComparisonView({ overview }: { overview: boolean }) {
   const finished = (runs.data || [])
     .filter((x) => ["complete", "incomplete"].includes(x.status))
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const base =
-    finished.find((x) => x.id === q.get("base")) ||
-    finished.find((x) => x.manifest.model === "fixture-v1") ||
-    finished[0];
-  const test =
-    finished.find((x) => x.id === q.get("test")) ||
-    finished.find(
-      (x) => x.id !== base?.id && x.version_id === base?.version_id,
-    );
+  const base = q.has("base")
+    ? finished.find((x) => x.id === q.get("base"))
+    : finished.findLast((x) => x.manifest.model === "fixture-v1") ||
+      finished[0];
+  const candidates = base ? finished.filter((x) => compatible(base, x)) : [];
+  const test = q.has("test")
+    ? candidates.find((x) => x.id === q.get("test"))
+    : candidates[0];
   const path = "compare?baseline=" + base?.id + "&candidate=" + test?.id;
   const comparison = useData<Comparison>(path, !!base && !!test);
   const report = comparison.data;
@@ -119,6 +121,11 @@ export function ComparisonView({ overview }: { overview: boolean }) {
                 {experiments.data?.map((x) => (
                   <option key={x.id} value={x.id}>
                     {x.name}
+                    {experiments.data?.some(
+                      (other) => other.id !== x.id && other.name === x.name,
+                    )
+                      ? " · " + x.id.slice(0, 6)
+                      : ""}
                   </option>
                 ))}
               </select>
@@ -142,7 +149,7 @@ export function ComparisonView({ overview }: { overview: boolean }) {
                   {finished.map((x) => (
                     <option
                       key={x.id}
-                      disabled={i === 1 && x.id === base?.id}
+                      disabled={i === 1 && !candidates.includes(x)}
                       value={x.id}
                     >
                       {x.manifest.model} · {x.id.slice(0, 6)}
@@ -176,6 +183,8 @@ export function ComparisonView({ overview }: { overview: boolean }) {
       {report && (
         <>
           <Summary report={report} overview={overview} />
+          {!overview && <RunCheck report={report} />}
+          {!overview && <Recommendation key={path} report={report} />}
           <CaseTable
             report={report}
             csv={"/local/" + project.id + "/" + path + "&format=csv"}
@@ -194,7 +203,7 @@ function Summary({
 }) {
   const { go } = useWorkspace();
   const group = groups(r.pairs)[0],
-    ok = r.complete && !group;
+    ok = outcome(r) === "No regressions";
   const a = r.baseline.summary,
     b = r.candidate.summary,
     n = r.pairs.length;
@@ -266,10 +275,10 @@ function Summary({
           </section>
           <section className={"card pad verdict " + (ok ? "good" : "bad")}>
             <div className="flex items-center gap-2">
-              <span className="eyebrow">Release assessment</span>
+              <span className="eyebrow">Run comparison</span>
               <span className={"tag " + (ok ? "pass" : "fail")}>
                 {ok ? <CheckCircle2 /> : <TriangleAlert />}
-                {ok ? "Clear" : "Review"}
+                {ok ? "All cases passed" : "Review"}
               </span>
             </div>
             <h2>{outcome(r)}</h2>
@@ -288,8 +297,14 @@ function Summary({
                     human(group[0]) +
                     "”."
                 : ok
-                  ? "All paired cases held or improved."
-                  : r.exclusions.length + " cases lack comparable evidence."}
+                  ? "Run a release check to assess the configured thresholds."
+                  : !r.complete
+                    ? r.exclusions.length + " cases lack comparable evidence."
+                    : "The candidate still fails " +
+                      (b.valid - b.passes) +
+                      " of " +
+                      n +
+                      " cases. Review the unchanged failures."}
             </p>
             {group && (
               <button

@@ -1,7 +1,15 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from aegis_core.db import Dataset, Experiment, Job, PromptVersion, Run, Snapshot
+from aegis_core.db import (
+    Dataset,
+    Experiment,
+    Job,
+    PromptVersion,
+    ReleaseCheck,
+    Run,
+    Snapshot,
+)
 from aegis_experiments.catalog import (
     Catalog,
     Named,
@@ -18,9 +26,12 @@ from aegis_experiments.reports import Comparison, Observation, SavedRun
 from aegis_experiments.service import Experiments
 from aegis_experiments.telemetry import tracer
 from aegis_gateway.providers import Options, Route
+from aegisai.contracts import Check, Report
 from fastapi import APIRouter, Header, HTTPException, Query, Response
+from sqlalchemy import select
 
 from .dependencies import DB, Name, ReadProject, WriteProject
+from .release import decide
 
 Limit = Annotated[int, Query(ge=1, le=100)]
 
@@ -204,5 +215,43 @@ def experiment_router(routes: dict[str, Route], options: Options) -> APIRouter:
                 headers={"Content-Disposition": "attachment; filename=changes.csv"},
             )
         return report
+
+    @router.post("/release-checks", status_code=201)
+    async def check(body: Check, project_id: WriteProject, db: DB) -> Report:
+        pair = await Experiments(db, project_id).comparison(
+            body.baseline, body.candidate
+        )
+        report = decide(pair, body.quality_gates)
+        db.add(
+            ReleaseCheck(
+                id=report.id,
+                created_at=report.created_at,
+                project_id=project_id,
+                baseline=body.baseline,
+                candidate=body.candidate,
+                version_id=report.version_id,
+                report=report.model_dump(mode="json"),
+            )
+        )
+        await db.flush()
+        return report
+
+    @router.get("/release-checks/{check_id}")
+    async def release(check_id: UUID, project_id: ReadProject, db: DB) -> Report:
+        saved = await Catalog(db, project_id).get(ReleaseCheck, check_id)
+        return Report.model_validate(saved.report)
+
+    @router.get("/release-checks")
+    async def releases(
+        project_id: ReadProject, db: DB, cursor: UUID | None = None, limit: Limit = 25
+    ) -> Page[Report]:
+        query = select(ReleaseCheck).where(ReleaseCheck.project_id == project_id)
+        if cursor:
+            query = query.where(ReleaseCheck.id > cursor)
+        rows = list(await db.scalars(query.order_by(ReleaseCheck.id).limit(limit + 1)))
+        return Page(
+            items=[Report.model_validate(r.report) for r in rows[:limit]],
+            next_cursor=rows[limit - 1].id if len(rows) > limit else None,
+        )
 
     return router

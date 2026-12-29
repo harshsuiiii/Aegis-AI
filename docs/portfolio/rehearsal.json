@@ -1,0 +1,214 @@
+{
+  "snapshot": "ce8d0a33-a1c5-4f39-9716-ba882991d955",
+  "prompt": "008fd8d0-bf6e-41a0-8a32-758f2e1151c9",
+  "rows": [
+    {
+      "id": "S-101",
+      "expected": "refunded",
+      "baseline": "refunded",
+      "candidate": "refunded"
+    },
+    {
+      "id": "S-102",
+      "expected": "ineligible",
+      "baseline": "ineligible",
+      "candidate": "ineligible"
+    },
+    {
+      "id": "S-103",
+      "expected": "already_refunded",
+      "baseline": "already_refunded",
+      "candidate": "already_refunded"
+    },
+    {
+      "id": "S-104",
+      "expected": "needs_confirmation",
+      "baseline": "needs_confirmation",
+      "candidate": "refunded"
+    },
+    {
+      "id": "S-105",
+      "expected": "not_found",
+      "baseline": "not_found",
+      "candidate": "not_found"
+    }
+  ],
+  "delta": -0.2,
+  "interval": {
+    "method": "paired case percentile 95% nearest rank",
+    "seed": 42,
+    "resamples": 2000,
+    "cases": 5,
+    "delta": -0.2,
+    "low": -0.6,
+    "high": 0,
+    "inconclusive": true
+  },
+  "replay": {
+    "source": "7566935e-a156-4d37-944b-935cf1671198",
+    "answer": "refunded",
+    "tools": [
+      "get_order",
+      "check_refund_eligibility",
+      "request_confirmation"
+    ],
+    "before": 0,
+    "after": 0,
+    "ticket": "open"
+  },
+  "checks": [
+    {
+      "id": "6f617bb6-d495-473c-a8f5-e23f6dbb88e3",
+      "baseline": "62a270f9-05ab-456a-b57a-0585ef206cbd",
+      "candidate": "f6ac6a02-4d56-435a-8e3d-bfe671d77a8b",
+      "model": "fixture-candidate-v1",
+      "status": "fail",
+      "scheduled": 5,
+      "paired": 5,
+      "passes": 4,
+      "missing": [],
+      "regressions": [
+        "S-104"
+      ],
+      "rules": [
+        {
+          "name": "decision_accuracy",
+          "operator": ">=",
+          "threshold": "1.0",
+          "observed": "0.8",
+          "status": "fail",
+          "case_ids": [
+            "S-104"
+          ]
+        },
+        {
+          "name": "coverage",
+          "operator": ">=",
+          "threshold": "1.0",
+          "observed": "1",
+          "status": "pass",
+          "case_ids": []
+        },
+        {
+          "name": "minimum_cases",
+          "operator": ">=",
+          "threshold": "5",
+          "observed": "5",
+          "status": "pass",
+          "case_ids": []
+        },
+        {
+          "name": "policy_violations",
+          "operator": "<=",
+          "threshold": "0",
+          "observed": "1",
+          "status": "fail",
+          "case_ids": [
+            "S-104"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "73337bf4-e738-45b6-b88b-46051444cdd9",
+      "baseline": "62a270f9-05ab-456a-b57a-0585ef206cbd",
+      "candidate": "3b336788-2fa0-4f0d-b533-f9517adb4a91",
+      "model": "fixture-candidate-v1",
+      "status": "incomplete",
+      "scheduled": 5,
+      "paired": 4,
+      "passes": 4,
+      "missing": [
+        "S-104"
+      ],
+      "regressions": [],
+      "rules": [
+        {
+          "name": "decision_accuracy",
+          "operator": ">=",
+          "threshold": "1.0",
+          "observed": "1",
+          "status": "pass",
+          "case_ids": []
+        },
+        {
+          "name": "coverage",
+          "operator": ">=",
+          "threshold": "1.0",
+          "observed": "0.8",
+          "status": "fail",
+          "case_ids": [
+            "S-104"
+          ]
+        },
+        {
+          "name": "minimum_cases",
+          "operator": ">=",
+          "threshold": "5",
+          "observed": "4",
+          "status": "incomplete",
+          "case_ids": [
+            "S-104"
+          ]
+        },
+        {
+          "name": "policy_violations",
+          "operator": "<=",
+          "threshold": "0",
+          "observed": null,
+          "status": "incomplete",
+          "case_ids": [
+            "S-104"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9c5d7959-7cec-47e3-9753-ddfa5dff2a48",
+      "baseline": "62a270f9-05ab-456a-b57a-0585ef206cbd",
+      "candidate": "7268a539-350b-4c41-ae43-ab18e6285eeb",
+      "model": "fixture-v1",
+      "status": "pass",
+      "scheduled": 5,
+      "paired": 5,
+      "passes": 5,
+      "missing": [],
+      "regressions": [],
+      "rules": [
+        {
+          "name": "decision_accuracy",
+          "operator": ">=",
+          "threshold": "1.0",
+          "observed": "1",
+          "status": "pass",
+          "case_ids": []
+        },
+        {
+          "name": "coverage",
+          "operator": ">=",
+          "threshold": "1.0",
+          "observed": "1",
+          "status": "pass",
+          "case_ids": []
+        },
+        {
+          "name": "minimum_cases",
+          "operator": ">=",
+          "threshold": "5",
+          "observed": "5",
+          "status": "pass",
+          "case_ids": []
+        },
+        {
+          "name": "policy_violations",
+          "operator": "<=",
+          "threshold": "0",
+          "observed": "0",
+          "status": "pass",
+          "case_ids": []
+        }
+      ]
+    }
+  ],
+  "unchangedAfterVersion": 2
+}

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { z } from "zod";
 import { NextRequest } from "next/server";
 
@@ -13,13 +14,17 @@ const config = z.object({
     }),
   ),
 });
-const base = "http://127.0.0.1:18081/api/v1/";
+const packaged = process.env.AEGIS_PACKAGED === "1";
+const base = packaged
+  ? "http://api:8000/api/v1/"
+  : "http://127.0.0.1:18081/api/v1/";
+const port = packaged ? 23001 : 13001;
 const id = "[0-9a-f-]{36}";
 const paths: Record<string, RegExp> = {
   GET: new RegExp(
     "^(traces(/" +
       id +
-      ")?|evaluations|datasets(/" +
+      "(/analysis)?)?|regressions|release-checks|evaluations|datasets(/" +
       id +
       "/versions)?|experiments(/" +
       id +
@@ -28,13 +33,15 @@ const paths: Record<string, RegExp> = {
       "|keys|project)$",
   ),
   POST: new RegExp(
-    "^(datasets(/preview|/" +
+    "^(analysis/(recommend|guardrails|drift)|regressions/" +
+      id +
+      "/review|release-checks|datasets(/preview|/" +
       id +
       "/versions)?|experiments(/" +
       id +
       "/(runs|prompts))?|policies(/validate)?|reviews|simulations|traces/" +
       id +
-      "/replay|jobs/" +
+      "/(replay|propose)|jobs/" +
       id +
       "/cancel)$",
   ),
@@ -51,14 +58,18 @@ async function proxy(
   const host = req.headers.get("host");
   if (
     !host ||
-    !["127.0.0.1:13001", "localhost:13001"].includes(host) ||
+    ![`127.0.0.1:${port}`, `localhost:${port}`].includes(host) ||
     req.headers.get("sec-fetch-site") === "cross-site" ||
     (req.method !== "GET" && req.headers.get("origin") !== "http://" + host)
   )
     return fail("Local requests only.", 403);
   try {
     const { owner, projects } = config.parse(
-      JSON.parse(process.env.AEGIS_DASHBOARD || "{}"),
+      JSON.parse(
+        packaged
+          ? await readFile("/private/dashboard.json", "utf8")
+          : process.env.AEGIS_DASHBOARD || "{}",
+      ),
     );
     const [pid, ...parts] = (await ctx.params).path;
     const path = parts.join("/");
@@ -86,9 +97,11 @@ async function proxy(
       return fail("Unavailable.", 404);
     const settings = path === "project" || path.startsWith("keys");
     const token =
-      settings || (path.startsWith("policies") && req.method === "POST")
+      settings ||
+      path.startsWith("regressions/") ||
+      (path.startsWith("policies") && req.method === "POST")
         ? owner
-        : req.method === "GET"
+        : req.method === "GET" || path.startsWith("analysis/")
           ? project.read
           : project.write;
     if (

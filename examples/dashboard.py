@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -11,11 +12,17 @@ from aegis_core.projects import provision
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 ROOT = Path(__file__).resolve().parents[1]
-ENV = ROOT / "apps/dashboard/.env.local"
+PACKAGED = os.getenv("AEGIS_PACKAGED") == "1"
+ENV = (
+    Path("/private/dashboard.json") if PACKAGED else ROOT / "apps/dashboard/.env.local"
+)
 
 
 async def seed() -> None:
     if ENV.exists():
+        if PACKAGED:
+            print("Reusing existing private dashboard configuration.")
+            return
         raise SystemExit(
             "Dashboard configuration already exists. Reuse it or move it privately before reseeding."
         )
@@ -27,7 +34,11 @@ async def seed() -> None:
         await engine.dispose()
     projects = []
     async with httpx.AsyncClient(
-        base_url="http://127.0.0.1:18081/api/v1/", trust_env=False, timeout=60
+        base_url="http://api:8000/api/v1/"
+        if PACKAGED
+        else "http://127.0.0.1:18081/api/v1/",
+        trust_env=False,
+        timeout=60,
     ) as client:
 
         async def post(
@@ -89,6 +100,15 @@ async def seed() -> None:
             {"agent": "candidate", "case_ids": ["S-104", "S-101"]},
             key,
         )
+    if PACKAGED:
+        temporary = ENV.with_suffix(".tmp")
+        temporary.write_text(
+            json.dumps({"owner": owner, "projects": projects}), encoding="utf8"
+        )
+        temporary.chmod(0o600)
+        temporary.replace(ENV)
+        print("Seeded two projects in the private Compose volume.")
+        return
     with ENV.open("x", encoding="utf8") as f:
         f.write(
             "AEGIS_DASHBOARD='"
