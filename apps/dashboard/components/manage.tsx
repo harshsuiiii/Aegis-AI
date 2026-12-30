@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { FileUp, LockKeyhole, ShieldCheck } from "lucide-react";
+import { FileUp, ShieldCheck } from "lucide-react";
 import { Notice, useWorkspace, useAction, useList, request } from "./data";
 import { human, type Named, type Version, type Key } from "./model";
 
@@ -363,8 +363,8 @@ export function Preferences() {
       <section className="card pad stack">
         <h2>Active keys</h2>
         <p>
-          Only prefixes are shown. Dashboard connection keys must be rotated
-          through the owner API.
+          Only prefixes are shown. Revoking a key immediately stops clients
+          using it.
         </p>
         <Notice query={keys} />
         <Notice query={revoke} />
@@ -372,22 +372,15 @@ export function Preferences() {
           <div key={k.id} className="row">
             <b className="mono">{k.prefix}…</b>
             <span>{k.scope}</span>
-            {k.connection ? (
-              <span className="tag">
-                <LockKeyhole />
-                Dashboard
-              </span>
-            ) : (
-              <button
-                disabled={revoke.isPending}
-                onClick={() => {
-                  if (confirm("Permanently revoke this " + k.scope + " key?"))
-                    revoke.mutate({ path: "keys/" + k.id, method: "DELETE" });
-                }}
-              >
-                Revoke
-              </button>
-            )}
+            <button
+              disabled={revoke.isPending}
+              onClick={() => {
+                if (confirm("Permanently revoke this " + k.scope + " key?"))
+                  revoke.mutate({ path: "keys/" + k.id, method: "DELETE" });
+              }}
+            >
+              Revoke
+            </button>
           </div>
         ))}
       </section>

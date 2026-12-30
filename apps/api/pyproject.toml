@@ -1,8 +1,8 @@
 [project]
 name = "aegis-api"
-version = "0.11.0"
+version = "0.15.0"
 requires-python = ">=3.13,<3.14"
-dependencies = ["aegisai", "prometheus-client>=0.21,<1", "aegis-agents", "aegis-guardrails", "aegis-experiments", "aegis-evaluators", "aegis-gateway", "aegis-tracing", "aegis-core", "fastapi>=0.118", "uvicorn>=0.34", "redis>=6"]
+dependencies = ["argon2-cffi>=25.1.0,<26", "aegisai", "prometheus-client>=0.21,<1", "aegis-agents", "aegis-guardrails", "aegis-experiments", "aegis-evaluators", "aegis-gateway", "aegis-tracing", "aegis-core", "fastapi>=0.118", "uvicorn>=0.34", "redis>=6"]
 
 [build-system]
 requires = ["uv_build>=0.11,<0.12"]

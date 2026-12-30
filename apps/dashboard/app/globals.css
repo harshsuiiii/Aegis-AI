@@ -944,3 +944,97 @@ pre,
 .decision.fail i {
   background: var(--risk);
 }
+
+.access {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: radial-gradient(ellipse at top, var(--hover), var(--bg) 70%);
+}
+.access section.card {
+  width: min(100%, 430px);
+  padding: clamp(20px, 5vw, 36px);
+  box-shadow: 0 20px 70px #282e680d;
+}
+.access label {
+  display: grid;
+  gap: 6px;
+}
+.access input,
+.access button {
+  min-height: 42px;
+  width: 100%;
+}
+.access [role="alert"] {
+  color: var(--risk);
+}
+.invitation {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+.invitation p {
+  margin: 8px 0 14px;
+}
+.invitation a,
+.showcase a,
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+  font-weight: 650;
+}
+.wordmark {
+  font-size: 19px;
+}
+.showcase.stack {
+  width: min(960px, 92%);
+  margin: 32px auto 64px;
+  gap: 22px;
+}
+.showcase .row {
+  flex-wrap: wrap;
+}
+.showcase h1 {
+  font-size: clamp(25px, 4vw, 38px);
+  letter-spacing: -0.04em;
+}
+.evidence {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.showcase .decision,
+.showcase dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  height: auto;
+  padding: 10px;
+  white-space: normal;
+}
+.showcase .decision[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--hover);
+}
+.showcase dl div {
+  border-bottom: 1px solid var(--border);
+  padding-inline: 0;
+  flex-wrap: wrap;
+}
+.showcase dt {
+  color: var(--muted);
+}
+.showcase dd {
+  font-weight: 550;
+}
+@media (max-width: 780px) {
+  .evidence {
+    grid-template-columns: 1fr;
+  }
+  .showcase .decision {
+    flex-wrap: wrap;
+  }
+}

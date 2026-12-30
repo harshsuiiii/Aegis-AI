@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> None:
-    config = (ROOT / "apps/dashboard/.env.local").read_text(encoding="utf8").strip()
+    config = (ROOT / ".cache/seed.env").read_text(encoding="utf8").strip()
     project = json.loads(config.removeprefix("AEGIS_DASHBOARD='").removesuffix("'"))[
         "projects"
     ][0]

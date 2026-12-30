@@ -1,12 +1,14 @@
+import { signIn } from "./signin";
 import { test, expect } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
 import type { Comparison, Detail, Run } from "../components/model";
 
+test.beforeEach(signIn);
 test("rehearse a frozen release, a missing answer and a corrected fixture", async ({
   page,
-  request,
   baseURL,
 }) => {
+  const request = page.request;
   test.setTimeout(240000);
   const projects = await (await request.get("/local/projects")).json();
   const project = projects[0].id;

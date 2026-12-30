@@ -56,6 +56,26 @@ class Owner(Base):
     verifier: Mapped[str] = mapped_column(String(64), unique=True)
 
 
+class Account(Base):
+    __tablename__ = "accounts"
+    __table_args__ = (
+        CheckConstraint("role IN ('admin','editor','viewer')", name="ck_account_role"),
+    )
+    owner_id: Mapped[UUID] = mapped_column(ForeignKey("owners.id"), index=True)
+    username: Mapped[str] = mapped_column(String(64), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(256))
+    role: Mapped[str] = mapped_column(String(12))
+    disabled: Mapped[bool] = mapped_column(default=False)
+
+
+class LoginSession(Base):
+    __tablename__ = "login_sessions"
+    account_id: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"), index=True)
+    verifier: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    idle_until: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
 class Project(Base):
     __tablename__ = "projects"
     owner_id: Mapped[UUID] = mapped_column(ForeignKey("owners.id"), index=True)

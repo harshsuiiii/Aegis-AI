@@ -13,12 +13,18 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGED = os.getenv("AEGIS_PACKAGED") == "1"
-ENV = (
-    Path("/private/dashboard.json") if PACKAGED else ROOT / "apps/dashboard/.env.local"
-)
+ENV = Path("/private/dashboard.json") if PACKAGED else ROOT / ".cache/seed.env"
 
 
 async def seed() -> None:
+    if not PACKAGED:
+        if (ROOT / "apps/dashboard/.env.local").exists() and "AEGIS_DASHBOARD=" in (
+            ROOT / "apps/dashboard/.env.local"
+        ).read_text(encoding="utf8"):
+            raise SystemExit(
+                "Move the legacy AEGIS_DASHBOARD setting privately to .cache/seed.env before using the seed."
+            )
+        ENV.parent.mkdir(mode=0o700, exist_ok=True)
     if ENV.exists():
         if PACKAGED:
             print("Reusing existing private dashboard configuration.")
@@ -36,7 +42,7 @@ async def seed() -> None:
     async with httpx.AsyncClient(
         base_url="http://api:8000/api/v1/"
         if PACKAGED
-        else "http://127.0.0.1:18081/api/v1/",
+        else f"http://127.0.0.1:{int(os.getenv('AEGIS_LOCAL_API_PORT', '18081'))}/api/v1/",
         trust_env=False,
         timeout=60,
     ) as client:
@@ -109,14 +115,23 @@ async def seed() -> None:
         temporary.replace(ENV)
         print("Seeded two projects in the private Compose volume.")
         return
-    with ENV.open("x", encoding="utf8") as f:
+    await asyncio.to_thread(save_seed, owner, projects)
+
+
+def save_seed(owner: str, projects: list[dict[str, Any]]) -> None:
+    with open(
+        ENV,
+        "x",
+        encoding="utf8",
+        opener=lambda path, flags: os.open(path, flags, 0o600),
+    ) as f:
         f.write(
             "AEGIS_DASHBOARD='"
             + json.dumps({"owner": owner, "projects": projects})
             + "'\n"
         )
     print(
-        "Created two synthetic projects. Private dashboard configuration saved in apps/dashboard/.env.local."
+        "Created two synthetic projects. Private seed configuration saved outside the dashboard."
     )
 
 

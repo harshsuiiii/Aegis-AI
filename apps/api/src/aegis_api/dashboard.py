@@ -12,7 +12,7 @@ from aegis_experiments.imports import ImportBody, Record, parse
 from aegis_experiments.reports import Conflict
 from aegis_guardrails.config import parse as parse_policy
 from aegis_guardrails.demo import measure
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import and_, select
 
@@ -20,7 +20,18 @@ from .dependencies import DB, Owned, ReadProject, WriteProject
 from .policies import Publication
 
 router = APIRouter(prefix="/api/v1")
-Reviewer = Literal["amber", "jade", "indigo"]
+Reviewer = Literal["amber", "jade", "indigo", "self"]
+
+
+def reviewer_id(request: Request, alias: Reviewer) -> str:
+    account_id = getattr(request.state, "account_id", None)
+    if account_id and alias == "self":
+        return str(account_id)
+    if account_id or alias == "self":
+        raise HTTPException(403)
+    return alias
+
+
 Label = Literal["pass", "fail", "uncertain"]
 Reason = Literal["consistent", "confirmation", "eligibility", "duplicate", "evidence"]
 
@@ -175,12 +186,14 @@ async def replay(trace_id: UUID, project_id: WriteProject, db: DB) -> dict[str, 
 
 @router.get("/reviews")
 async def blind(
+    request: Request,
     project_id: ReadProject,
     db: DB,
     reviewer: Reviewer,
     cursor: UUID | None = None,
     limit: int = Query(25, ge=1, le=100),
 ) -> dict[str, object]:
+    identity = reviewer_id(request, reviewer)
     # Never return another reviewer's annotation or an unlabelled verdict.
     query = (
         select(Trace, EvaluationRow, FrozenCase, Review)
@@ -197,7 +210,7 @@ async def blind(
             and_(
                 Review.trace_id == Trace.id,
                 Review.project_id == project_id,
-                Review.reviewer == reviewer,
+                Review.reviewer == identity,
             ),
         )
         .where(
@@ -234,8 +247,9 @@ async def blind(
 
 @router.post("/reviews", status_code=201)
 async def annotate(
-    project_id: WriteProject, db: DB, body: Annotation
+    request: Request, project_id: WriteProject, db: DB, body: Annotation
 ) -> dict[str, str]:
+    identity = reviewer_id(request, body.reviewer)
     trace = await db.scalar(
         select(Trace)
         .where(
@@ -260,10 +274,16 @@ async def annotate(
         select(Review.id).where(
             Review.project_id == project_id,
             Review.trace_id == trace.id,
-            Review.reviewer == body.reviewer,
+            Review.reviewer == identity,
         )
     ):
         raise Conflict
-    db.add(Review(project_id=project_id, **body.model_dump()))
+    db.add(
+        Review(
+            project_id=project_id,
+            reviewer=identity,
+            **body.model_dump(exclude={"reviewer"}),
+        )
+    )
     await db.flush()
     return {"label": body.label, "verdict": score.verdict}

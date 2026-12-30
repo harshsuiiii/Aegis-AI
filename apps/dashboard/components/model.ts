@@ -124,7 +124,6 @@ export type Key = {
   id: string;
   scope: string;
   prefix: string;
-  connection: boolean;
 };
 export const human = (v?: string | null) =>
   v ? v.replaceAll("_", " ") : "Unavailable";

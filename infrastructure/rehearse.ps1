@@ -34,8 +34,9 @@ try {
             docker @stack run --rm --no-deps seed python examples/deployment.py
             docker @stack exec -T api python examples/custom_grader.py
             docker @stack exec -T api alembic current
-            $projects = Invoke-RestMethod http://127.0.0.1:23001/local/projects
-            if ($projects.Count -ne 2) { throw 'Expected two seeded dashboard projects.' }
+            $privateResponse = Invoke-WebRequest http://127.0.0.1:23001/local/projects -SkipHttpErrorCheck
+            if ($privateResponse.StatusCode -notin 401,403) { throw 'Anonymous workspace access allowed.' }
+            Invoke-WebRequest http://127.0.0.1:23001/demo | Out-Null
             $end = [DateTime]::UtcNow.AddSeconds(40)
             do {
                 $up = (Invoke-RestMethod 'http://127.0.0.1:29090/api/v1/query?query=up').data.result

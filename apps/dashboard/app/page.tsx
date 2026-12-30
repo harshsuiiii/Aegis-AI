@@ -1,4 +1,5 @@
 "use client";
+import { Access, type Identity } from "../components/access";
 import metadata from "../package.json";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -72,15 +73,24 @@ export default function Page() {
   return (
     <QueryClientProvider client={client}>
       <Suspense fallback={<p role="status">Opening workspace…</p>}>
-        <Workspace />
+        <Access>
+          {(user, logout) => <Workspace user={user} logout={logout} />}
+        </Access>
       </Suspense>
     </QueryClientProvider>
   );
 }
-function Workspace() {
+function Workspace({ user, logout }: { user: Identity; logout: () => void }) {
+  const { role } = user;
+  const allowed = (name: string) =>
+    role === "admin" ||
+    (!["Guardrails", "Settings"].includes(name) &&
+      (role === "editor" ||
+        !["Datasets", "Human review", "Failure analysis"].includes(name)));
   const params = useSearchParams(),
     q = new URLSearchParams(params.toString());
-  const page = q.get("page") || "Overview",
+  const target = q.get("page") || "Overview",
+    page = allowed(target) ? target : "Overview",
     trace = q.get("trace");
   const [menu, setMenu] = useState(false),
     [dark, setDark] = useState(false);
@@ -216,26 +226,32 @@ function Workspace() {
           </select>
         </div>
         <nav aria-label="Dashboard">
-          {links.map(([name, Icon], i) => (
-            <div key={name}>
-              {[0, 3, 7].includes(i) && (
-                <div className="navlabel">
-                  {i === 0 ? "Monitor" : i === 3 ? "Develop" : "Workspace"}
+          {links.map(
+            ([name, Icon], i) =>
+              allowed(name) && (
+                <div key={name}>
+                  {[0, 3, 7].includes(i) && (
+                    <div className="navlabel">
+                      {i === 0 ? "Monitor" : i === 3 ? "Develop" : "Workspace"}
+                    </div>
+                  )}
+                  <button
+                    aria-current={page === name ? "page" : undefined}
+                    onClick={() => go({ page: name, trace: "" })}
+                  >
+                    <Icon />
+                    {name}
+                  </button>
                 </div>
-              )}
-              <button
-                aria-current={page === name ? "page" : undefined}
-                onClick={() => go({ page: name, trace: "" })}
-              >
-                <Icon />
-                {name}
-              </button>
-            </div>
-          ))}
+              ),
+          )}
         </nav>
         <div className="local">
           <i />
-          Local workspace <small>v{metadata.version}</small>
+          <span title={user.username} className="truncate">
+            {user.username}
+          </span>{" "}
+          {role} <small>v{metadata.version}</small>
         </div>
       </aside>
       <section className="work" inert={menu}>
@@ -254,10 +270,7 @@ function Workspace() {
           <span className="desktop slash">/</span>
           <strong>{page}</strong>
           <div className="grow" />
-          <span className="tag synthetic">
-            <FlaskConical />
-            Synthetic data
-          </span>
+          <button onClick={logout}>Sign out</button>
           <button
             className="icon"
             aria-label="Refresh data"
@@ -278,7 +291,7 @@ function Workspace() {
         </header>
         <main id="main" tabIndex={-1}>
           {project ? (
-            <Context.Provider key={project.id} value={{ project, q, go }}>
+            <Context.Provider key={project.id} value={{ project, q, go, role }}>
               {contents}
             </Context.Provider>
           ) : (

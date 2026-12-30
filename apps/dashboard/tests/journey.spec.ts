@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
+import { signIn } from "./signin";
+test.beforeEach(signIn);
 async function openDemo(page: Page) {
   await page.goto("/");
   await page
@@ -107,12 +109,7 @@ test("dataset freeze, candidate run, policy validation and independent review", 
     .locator("article")
     .filter({ hasText: "Choose label" })
     .first();
-  const reviewer = page.getByLabel("Reviewer alias");
-  for (const alias of ["amber", "jade", "indigo"]) {
-    await reviewer.selectOption(alias);
-    await expect(page.locator("article").first()).toBeVisible();
-    if (await card.count()) break;
-  }
+  await expect(page.getByLabel("Reviewer alias")).toHaveCount(0);
   await expect(card).toBeVisible();
   const index = await card.evaluate((el) =>
     Array.from(document.querySelectorAll<Element>("article")).indexOf(el),

@@ -21,7 +21,7 @@ import {
 import { Notice, useWorkspace, useList, useAction, useData } from "./data";
 
 export function Traces({ agent = false }: { agent?: boolean }) {
-  const { q, go } = useWorkspace();
+  const { q, go, role } = useWorkspace();
   const status = q.get("status") || "";
   const traces = useList<Trace>(
     "traces?" +
@@ -53,7 +53,7 @@ export function Traces({ agent = false }: { agent?: boolean }) {
           </select>
         )}
       </div>
-      {agent && <Simulate />}
+      {role !== "viewer" && agent && <Simulate />}
       <div className="card">
         <Notice
           query={traces}
@@ -182,7 +182,7 @@ export function Agent() {
 }
 
 export function Inspection({ id }: { id: string }) {
-  const { go, q } = useWorkspace();
+  const { go, q, role } = useWorkspace();
   const source = useData<Detail>("traces/" + id);
   const replayId = q.get("replay");
   const replay = useData<Detail>("traces/" + replayId, !!replayId);
@@ -226,16 +226,21 @@ export function Inspection({ id }: { id: string }) {
                 {t.model} · {t.id}
               </p>
             </div>
-            {t.run_id && grade?.details.observed && !hasReplay && (
-              <button
-                className="primary"
-                disabled={run.isPending}
-                onClick={() => run.mutate({ path: "traces/" + id + "/replay" })}
-              >
-                <Play />
-                Inspect ledger
-              </button>
-            )}
+            {role !== "viewer" &&
+              t.run_id &&
+              grade?.details.observed &&
+              !hasReplay && (
+                <button
+                  className="primary"
+                  disabled={run.isPending}
+                  onClick={() =>
+                    run.mutate({ path: "traces/" + id + "/replay" })
+                  }
+                >
+                  <Play />
+                  Inspect ledger
+                </button>
+              )}
           </div>
           {grade && (
             <section className="card pad stack">
@@ -395,7 +400,7 @@ function Ledger({ audit: a }: { audit: Audit }) {
   );
 }
 export function Reviews() {
-  const [reviewer, setReviewer] = useState("amber");
+  const reviewer = "self";
   const list = useList<Review>("reviews?reviewer=" + reviewer);
   return (
     <>
@@ -407,17 +412,6 @@ export function Reviews() {
             final.
           </p>
         </div>
-        <label>
-          Reviewer alias
-          <select
-            value={reviewer}
-            onChange={(e) => setReviewer(e.target.value)}
-          >
-            <option>amber</option>
-            <option>jade</option>
-            <option>indigo</option>
-          </select>
-        </label>
       </div>
       <Notice
         query={list}

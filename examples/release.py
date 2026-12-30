@@ -18,7 +18,7 @@ def main() -> int:
         "--scenario", choices=["pass", "fail", "incomplete"], default="fail"
     )
     args = parser.parse_args()
-    raw = (ROOT / "apps/dashboard/.env.local").read_text(encoding="utf8").strip()
+    raw = (ROOT / ".cache/seed.env").read_text(encoding="utf8").strip()
     project = json.loads(raw.removeprefix("AEGIS_DASHBOARD='").removesuffix("'"))[
         "projects"
     ][0]

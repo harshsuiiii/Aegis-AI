@@ -37,7 +37,7 @@ import {
 import { Notice, useAction, useData, useList, useWorkspace } from "./data";
 
 export function ComparisonView({ overview }: { overview: boolean }) {
-  const { q, go, project } = useWorkspace();
+  const { q, go, project, role } = useWorkspace();
   const experiments = useList<Named>("experiments"),
     datasets = useList<Named>("datasets");
   const exp =
@@ -82,13 +82,15 @@ export function ComparisonView({ overview }: { overview: boolean }) {
             Compare runs
           </button>
         ) : (
-          <button className="primary" onClick={() => setNewRun(!newRun)}>
-            <Play />
-            {newRun ? "Close setup" : "New run"}
-          </button>
+          role !== "viewer" && (
+            <button className="primary" onClick={() => setNewRun(!newRun)}>
+              <Play />
+              {newRun ? "Close setup" : "New run"}
+            </button>
+          )
         )}
       </div>
-      {!overview && newRun && (
+      {role !== "viewer" && !overview && newRun && (
         <Launch datasets={datasets.data || []} experiment={exp} />
       )}
       {[experiments, datasets, runs, comparison].map((query, i) => (
@@ -183,8 +185,10 @@ export function ComparisonView({ overview }: { overview: boolean }) {
       {report && (
         <>
           <Summary report={report} overview={overview} />
-          {!overview && <RunCheck report={report} />}
-          {!overview && <Recommendation key={path} report={report} />}
+          {role !== "viewer" && !overview && <RunCheck report={report} />}
+          {role !== "viewer" && !overview && (
+            <Recommendation key={path} report={report} />
+          )}
           <CaseTable
             report={report}
             csv={"/local/" + project.id + "/" + path + "&format=csv"}
@@ -468,6 +472,7 @@ function Job({ id }: { id: string }) {
   }>("jobs/" + id, true, (job) =>
     ["running", "pending", "queued"].includes(job.state),
   );
+  const { role } = useWorkspace();
   const cancel = useAction();
   const job = progress.data;
   return (
@@ -480,7 +485,8 @@ function Job({ id }: { id: string }) {
           <span>
             {job.state} · {job.processed}/{job.total} {job.error_code}
           </span>
-          {["running", "pending", "queued"].includes(job.state) ? (
+          {role !== "viewer" &&
+          ["running", "pending", "queued"].includes(job.state) ? (
             <button
               onClick={() => cancel.mutate({ path: "jobs/" + id + "/cancel" })}
             >

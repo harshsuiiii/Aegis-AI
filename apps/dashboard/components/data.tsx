@@ -4,16 +4,23 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Named } from "./model";
 export type Nav = (values: Record<string, string>, replace?: boolean) => void;
 export const Context = createContext<{
+  role: "viewer" | "admin" | "editor";
   project: Named;
   go: Nav;
   q: URLSearchParams;
-}>({ project: { id: "", name: "" }, go: () => {}, q: new URLSearchParams() });
+}>({
+  role: "viewer",
+  project: { id: "", name: "" },
+  go: () => {},
+  q: new URLSearchParams(),
+});
 export const useWorkspace = () => useContext(Context);
 export async function request<T>(
   url: string,
   options?: RequestInit,
 ): Promise<T> {
   const res = await fetch("/local/" + url, options);
+  if (res.status === 401) window.dispatchEvent(new Event("aegis-expired"));
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new Error(

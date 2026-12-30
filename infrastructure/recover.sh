@@ -30,6 +30,6 @@ created=true
 pg_restore --single-transaction --exit-on-error -d "$target" "$work/demo.dump"
 after=$(signature "$target")
 test "$before" = "$after"
-test "$(psql -XAt -d "$target" -c 'select version_num from alembic_version')" = 0009
+test "$(psql -XAt -d "$target" -c 'select version_num from alembic_version')" = 0010
 test "$(psql -XAt -d "$target" -c 'select count(*) from evaluation_results')" -ge 10
-printf 'Restored migration 0009 and matched all %s public tables in a separate database.\n' "$(printf '%s\n' "$after" | wc -l)"
+printf 'Restored migration 0010 and matched all %s public tables in a separate database.\n' "$(printf '%s\n' "$after" | wc -l)"

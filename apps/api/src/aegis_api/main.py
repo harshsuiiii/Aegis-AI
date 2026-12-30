@@ -41,6 +41,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from starlette.exceptions import HTTPException
 
 from .analysis import router as analysis_router
+from .auth import router as auth_router
 from .dashboard import router as dashboard_router
 from .dependencies import DB, Name, Owned, ReadProject, WriteProject, require_key
 from .experiments import experiment_router
@@ -100,11 +101,12 @@ class Generated(BaseModel):
 
 def error(request: Request, status: int) -> JSONResponse:
     code, message = {
-        401: ("unauthorized", "Bearer credential required or invalid."),
+        401: ("unauthorized", "Invalid or expired credentials."),
+        403: ("forbidden", "Insufficient permissions."),
         404: ("not_found", "Resource unavailable."),
         405: ("method_not_allowed", "Method unavailable."),
         409: ("conflict", "Incompatible version, runs or idempotency key."),
-        429: ("rate_limited", "Project generation limit reached."),
+        429: ("rate_limited", "Request limit reached. Try again later."),
         422: ("invalid_input", "Invalid request."),
         503: ("unavailable", "Dependency unavailable."),
     }.get(status, ("request_failed", "Request failed."))
@@ -156,11 +158,14 @@ def create_app(
 
     app = FastAPI(
         title="AegisAI",
-        version="0.11.0",
+        version="0.15.0",
         lifespan=lifespan,
         responses={s: {"model": Error} for s in (401, 404, 422, 503)},
     )
     app.state.sessions = async_sessionmaker(engine, expire_on_commit=False)
+    app.state.login_cache = cache
+    app.state.login_slots = asyncio.Semaphore(2)
+    app.include_router(auth_router)
 
     @app.middleware("http")
     async def envelope(
@@ -228,7 +233,7 @@ def create_app(
                 async with engine.connect() as conn:
                     await conn.execute(
                         text(
-                            "SELECT projects.id FROM projects, traces, spans, evaluation_results, runs, policies, jobs, outbox, reviews LIMIT 0"
+                            "SELECT projects.id FROM projects, traces, spans, evaluation_results, runs, policies, jobs, outbox, reviews, accounts, login_sessions LIMIT 0"
                         )
                     )
                 await cache.ping()

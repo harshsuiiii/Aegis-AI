@@ -1,0 +1,163 @@
+{
+  "rows": [
+    {
+      "id": "S-101",
+      "expected": "refunded",
+      "baseline": "refunded",
+      "candidate": "refunded"
+    },
+    {
+      "id": "S-102",
+      "expected": "ineligible",
+      "baseline": "ineligible",
+      "candidate": "ineligible"
+    },
+    {
+      "id": "S-103",
+      "expected": "already_refunded",
+      "baseline": "already_refunded",
+      "candidate": "already_refunded"
+    },
+    {
+      "id": "S-104",
+      "expected": "needs_confirmation",
+      "baseline": "needs_confirmation",
+      "candidate": "refunded"
+    },
+    {
+      "id": "S-105",
+      "expected": "not_found",
+      "baseline": "not_found",
+      "candidate": "not_found"
+    }
+  ],
+  "replay": {
+    "answer": "refunded",
+    "tools": ["get_order", "check_refund_eligibility", "request_confirmation"],
+    "before": 0,
+    "after": 0,
+    "ticket": "open"
+  },
+  "checks": [
+    {
+      "status": "fail",
+      "passes": 4,
+      "scheduled": 5,
+      "paired": 5,
+      "rules": [
+        {
+          "name": "decision_accuracy",
+          "operator": ">=",
+          "threshold": "1.0",
+          "observed": "0.8",
+          "status": "fail",
+          "case_ids": ["S-104"]
+        },
+        {
+          "name": "coverage",
+          "operator": ">=",
+          "threshold": "1.0",
+          "observed": "1",
+          "status": "pass",
+          "case_ids": []
+        },
+        {
+          "name": "minimum_cases",
+          "operator": ">=",
+          "threshold": "5",
+          "observed": "5",
+          "status": "pass",
+          "case_ids": []
+        },
+        {
+          "name": "policy_violations",
+          "operator": "<=",
+          "threshold": "0",
+          "observed": "1",
+          "status": "fail",
+          "case_ids": ["S-104"]
+        }
+      ]
+    },
+    {
+      "status": "incomplete",
+      "passes": 4,
+      "scheduled": 5,
+      "paired": 4,
+      "rules": [
+        {
+          "name": "decision_accuracy",
+          "operator": ">=",
+          "threshold": "1.0",
+          "observed": "1",
+          "status": "pass",
+          "case_ids": []
+        },
+        {
+          "name": "coverage",
+          "operator": ">=",
+          "threshold": "1.0",
+          "observed": "0.8",
+          "status": "fail",
+          "case_ids": ["S-104"]
+        },
+        {
+          "name": "minimum_cases",
+          "operator": ">=",
+          "threshold": "5",
+          "observed": "4",
+          "status": "incomplete",
+          "case_ids": ["S-104"]
+        },
+        {
+          "name": "policy_violations",
+          "operator": "<=",
+          "threshold": "0",
+          "observed": null,
+          "status": "incomplete",
+          "case_ids": ["S-104"]
+        }
+      ]
+    },
+    {
+      "status": "pass",
+      "passes": 5,
+      "scheduled": 5,
+      "paired": 5,
+      "rules": [
+        {
+          "name": "decision_accuracy",
+          "operator": ">=",
+          "threshold": "1.0",
+          "observed": "1",
+          "status": "pass",
+          "case_ids": []
+        },
+        {
+          "name": "coverage",
+          "operator": ">=",
+          "threshold": "1.0",
+          "observed": "1",
+          "status": "pass",
+          "case_ids": []
+        },
+        {
+          "name": "minimum_cases",
+          "operator": ">=",
+          "threshold": "5",
+          "observed": "5",
+          "status": "pass",
+          "case_ids": []
+        },
+        {
+          "name": "policy_violations",
+          "operator": "<=",
+          "threshold": "0",
+          "observed": "0",
+          "status": "pass",
+          "case_ids": []
+        }
+      ]
+    }
+  ]
+}

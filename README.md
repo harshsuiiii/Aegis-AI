@@ -6,7 +6,7 @@ AegisAI is a local evaluation and release-testing platform for AI applications. 
 
 The included demo follows a fictional refund request. The candidate gives a confident answer, but the customer has never confirmed the refund. AegisAI identifies the incorrect claim, shows what the simulated agent actually did and blocks the candidate under the configured release rules.
 
-[Quick start](#quick-start) · [Use cases](#use-cases) · [Architecture](#architecture) · [Evaluation](#evaluation-approach) · [SDK and CLI](#python-sdk-and-cli) · [Benchmarks](#benchmark-results) · [Testing](#testing) · [Operations](#operations-and-recovery)
+[Quick start](#quick-start) · [Access](#accounts-and-permissions) · [Use cases](#use-cases) · [Architecture](#architecture) · [Evaluation](#evaluation-approach) · [SDK and CLI](#python-sdk-and-cli) · [Benchmarks](#benchmark-results) · [Testing](#testing) · [Operations](#operations-and-recovery)
 
 ![AegisAI dashboard comparing five refund decisions with one regression on S-104](docs/portfolio/overview.png)
 
@@ -71,6 +71,8 @@ Set-Location Aegis-AI
 ./infrastructure/rehearse.ps1 smoke
 ```
 
+Open the [read-only recruiter demo](http://127.0.0.1:23001/demo) without an account. Select a scenario and inspect S-104. The demo bundles only five synthetic decisions, one replay summary and three saved checks. It works without a running API and has no access to workspace data, queues or providers.
+
 The [installation script](infrastructure/rehearse.ps1) generates a private database password, builds the images, applies migrations and seeds two synthetic projects. Repeated installs reuse the existing data and connection file.
 
 | Service | Packaged address |
@@ -85,7 +87,13 @@ Open **Refund assistant → Experiments → Refund eligibility**. Choose the fix
 
 The [smoke test](examples/deployment.py) checks authentication, project isolation, key revocation, local provider restrictions, masking, the SDK comparison and a real five-case Celery job. It creates synthetic records. The wrapper also checks the custom grader, schema revision, dashboard and Prometheus.
 
-**Keep this demo private.** The dashboard uses an owner connection on a trusted workstation. The packaged database and broker have no published host ports. Keep `.cache/rehearsal.env` and the matching private Docker volume secure.
+The private workspace at `/` requires an individual account. No default password or public registration is available. After seeding, create the first administrator from a trusted terminal. Choose your own username in place of `operator`. The command prompts twice without echoing the password.
+
+```powershell
+docker compose --env-file .cache/rehearsal.env -f compose.release.yaml run --rm --no-deps seed python -m aegis_api.accounts create operator --role admin --seeded
+```
+
+The packaged database and broker have no published host ports. Keep `.cache/rehearsal.env` and the matching private Docker volume secure. Only the seed container mounts the volume containing the owner and automation keys.
 
 ## Architecture
 
@@ -93,8 +101,10 @@ AegisAI uses a modular Python backend. FastAPI handles authenticated requests. C
 
 ```mermaid
 flowchart LR
-    Browser[Browser] --> UI[Next.js dashboard]
-    UI -->|Server-side proxy| API[FastAPI]
+    Browser[Browser] --> Demo[Static synthetic demo]
+    Browser -->|HttpOnly cookie| UI[Next.js workspace]
+    UI -->|Session bearer| API[FastAPI]
+    API -->|Session and workspace role| Accounts[(PostgreSQL accounts and sessions)]
     Client[Python SDK / CLI / CI] --> API
     API --> Input[Input policies]
     Input --> Gateway[Provider gateway]
@@ -177,6 +187,7 @@ In a second terminal, seed the dashboard once per fresh development database. Th
 ```powershell
 pnpm --dir apps/dashboard install --frozen-lockfile
 uv run --locked python examples/dashboard.py
+uv run --locked python -m aegis_api.accounts create operator --role admin --seeded
 pnpm --dir apps/dashboard build
 pnpm --dir apps/dashboard start
 ```
@@ -186,6 +197,36 @@ Open [the development dashboard](http://127.0.0.1:13001). Start a worker in anot
 ```powershell
 uv run --locked python -m aegis_worker
 ```
+
+### Accounts and permissions
+
+An account belongs to one owner workspace. Its role applies to every active project there, including future projects. Use separate workspaces when people need different project visibility. FastAPI checks the session, role and workspace for each protected operation, including direct requests outside the dashboard.
+
+| Identity | Access |
+|---|---|
+| Public visitor | Explore [the local recruiter demo](http://127.0.0.1:13001/demo) with synthetic data only. |
+| Viewer | Read workspace evidence, compare runs and export data. Cannot start runs or change records. |
+| Editor | Viewer access plus datasets, experiments, generation, simulations, release checks, job cancellation, independent labels and regression proposals. |
+| Admin | Editor access plus project and key management, policy publication and regression approval or rejection. |
+| Operator with owner credential and database access | Provision accounts, change roles, reset passwords, disable accounts and revoke sessions from a trusted terminal. |
+
+The [account utility](apps/api/src/aegis_api/accounts.py) uses the private seed configuration with `--seeded`. For a different workspace omit this option and supply its owner token through `AEGIS_OWNER`. The packaged command above supports the same actions. Usernames are globally unique, lowercase and 3–64 characters. Use a unique password of 15–256 characters without the username. The utility never takes a password as a command-line argument.
+
+```powershell
+uv run --locked python -m aegis_api.accounts create reviewer --role viewer --seeded
+uv run --locked python -m aegis_api.accounts role reviewer --role editor --seeded
+uv run --locked python -m aegis_api.accounts revoke reviewer --seeded
+uv run --locked python -m aegis_api.accounts disable reviewer --seeded
+uv run --locked python -m aegis_api.accounts reset reviewer --seeded
+```
+
+Role changes, revocation, disabling and password resets invalidate all sessions for the account. Reset also re-enables a disabled account. Signing out revokes the current session. Project keys have a separate lifecycle and need separate revocation. Dashboard annotations use the authenticated account ID. The three original synthetic aliases remain available to project-key clients.
+
+**Upgrading an existing development workspace** — Back up the database and private seed configuration. Apply `uv run --locked alembic upgrade head` through revision `0010`. Move the existing single `AEGIS_DASHBOARD` assignment from `apps/dashboard/.env.local` to a restricted `.cache/seed.env` without printing its contents. Preserve unrelated settings. Skip seeding, create an account with `--seeded`, then rebuild and restart the dashboard. Fresh seeds write to the new location. Never commit either file.
+
+**Session design** — The [authentication API](apps/api/src/aegis_api/auth.py) verifies Argon2id hashes. Redis limits each username to eight attempts in five minutes and the service to 120 per minute. A successful login clears the username counter. Password checks have bounded concurrency and sign-in fails closed if Redis is down. The API issues a random 256-bit session credential and stores its digest. Sessions expire after 30 minutes of inactivity or eight hours total.
+
+The [browser gateway](apps/dashboard/app/local/%5B...path%5D/route.ts) exchanges credentials at `POST /api/v1/auth/login`, keeps the bearer token in an HttpOnly, SameSite=Strict cookie and checks the exact Origin on writes. It forwards only approved routes and returns no token to JavaScript. The API uses `GET /api/v1/auth/session`, `GET /api/v1/auth/projects` and `POST /api/v1/auth/logout` with session bearer authentication. Responses are marked no-store. Keep the API private and use scoped keys for automation.
 
 ### API access
 
@@ -245,7 +286,7 @@ Inspect the policy decision before using any generated content. The client reads
 
 ### Reproduce the release checks
 
-With the development API running and the dashboard seeded, run the [release example](examples/release.py). It reads the private dashboard configuration and creates a new synthetic experiment per invocation.
+With the development API running and the dashboard seeded, run the [release example](examples/release.py). It reads the private seed configuration and creates a new synthetic experiment per invocation.
 
 ```powershell
 uv run --locked python examples/release.py --scenario pass
@@ -291,7 +332,7 @@ Optional `cost_usd.maximum` and `latency_p95_ms.maximum` enforce cost and latenc
 | `uv run --locked python -m aegis_agents.demo` | Reset simulations and repeated task success |
 | `uv run --locked python examples/failure_analysis.py` | A regression proposal and constrained recommendation after the pass and fail examples |
 
-The last example leaves approval to the project owner. Use the dashboard to inspect the proposed case and rationale before publishing it locally.
+The last example leaves approval to the owner or a workspace administrator. Use the dashboard to inspect the proposed case and rationale before publishing it locally.
 
 ## Benchmark results
 
@@ -338,7 +379,7 @@ uv run --locked pytest -q -ra
 uv run --locked alembic check
 ```
 
-For browser checks, start the packaged demo, install the dashboard dependencies and use a browser available to Playwright. Run the following in a separate PowerShell terminal.
+For browser checks, use a disposable seeded workspace with a local browser available to Playwright. Supply a disposable administrator via `AEGIS_TEST_USER` and `AEGIS_TEST_PASSWORD` in the test process environment. Set `AEGIS_VIEWER_USER`, `AEGIS_VIEWER_PASSWORD`, `AEGIS_EDITOR_USER` and `AEGIS_EDITOR_PASSWORD` for the two role-specific browser checks. Keep credentials out of shell history and CI logs. The anonymous demo test can run alone without credentials. For the packaged demo use the following commands. For host tests omit `AEGIS_PACKAGED`, build the dashboard first and let Playwright start it.
 
 ```powershell
 Set-Location apps/dashboard
@@ -350,11 +391,11 @@ pnpm e2e --reporter=line
 
 The browser suite creates synthetic records. It exercises keyboard navigation, exports, masked traces, failure recovery, project isolation, mobile layout, review and release decisions. The [three-outcome test](apps/dashboard/tests/portfolio.spec.ts) writes a fresh `test-results/rehearsal.json`. The next Playwright run recreates that directory.
 
-The verified local run completed **149 Python tests, 4 dashboard unit tests and 7 browser journeys**. The [backend workflow](.github/workflows/backend.yml) runs automated checks on pushes and pull requests.
+The verified local run completed **156 distinct Python tests, 4 dashboard unit tests and 11 browser journeys** across the full suite and focused authentication checks. The [backend workflow](.github/workflows/backend.yml) runs automated checks on pushes and pull requests.
 
 ## Operations and recovery
 
-The [release stack](compose.release.yaml) uses pinned base images, non-root application processes, read-only application filesystems, bounded resources and rotating logs. Migration success precedes API startup. The worker reports a heartbeat and the dashboard tests access through its server-side proxy.
+The [release stack](compose.release.yaml) uses pinned base images, non-root application processes, read-only application filesystems, bounded resources and rotating logs. Migration success precedes API startup. The worker reports a heartbeat and the dashboard health check loads the static demo. The smoke test checks anonymous workspace denial.
 
 ### Backup and restore
 
@@ -365,7 +406,7 @@ Pause writes and let jobs finish before checking recovery.
 ./infrastructure/rehearse.ps1 stop
 ```
 
-The [recovery drill](infrastructure/recover.sh) takes a temporary compressed dump, restores it into a separate database and compares counts and content checksums. The verified run matched all 19 public tables at migration `0009`. It deletes the temporary database and dump after the check. Stopping the stack preserves the original volumes.
+The [recovery drill](infrastructure/recover.sh) takes a temporary compressed dump, restores it into a separate database and compares counts and content checksums. The previous drill matched all 19 public tables at `0009`. The script now expects `0010`, which adds accounts and login sessions. Repeat the restore drill before relying on it for the new schema. It deletes the temporary database and dump after the check. Stopping the stack preserves the original volumes.
 
 For rollback, retain a protected off-host backup, matching private credentials, previous image IDs, Compose configuration and schema revision before upgrading. Drain jobs and stop writes. Restore compatible images without rebuilding. If the schema is incompatible, restore the prior dump and matching software in an isolated environment. Verify readiness and smoke checks before switching traffic. Off-host recovery and cross-version rollback remain untested.
 
@@ -394,9 +435,11 @@ The development stack has an optional Grafana viewer. Run `docker compose --prof
 
 ## Security and deployment limits
 
-The verified deployment targets one trusted operator. Keep host bindings on loopback and credentials out of source control, browser code and logs. Docker administrators can inspect container settings and volumes. Restrict access to exports and backups.
+**Recruiter access** — Share only `/demo` and its static Next.js assets. For a dedicated public instance, set `AEGIS_DEMO_ONLY=1` on the dashboard to deny every `/local` request, including sign-in, even with a valid cookie. Keep the API, metrics, docs, databases and broker private. The demo needs no seed credentials. Review changes to [the public snapshot](apps/dashboard/app/demo/sample.json) as public disclosures.
 
-A private VM with persistent storage and an SSH tunnel is a possible small trial deployment. Before sharing access, add per-user authentication, least-privilege database roles, TLS, managed secrets, monitoring alerts and tested off-host recovery. Validate performance under representative concurrency and collect independent, held-out labels before making production quality claims.
+**Private workspace** — Without configuration the browser gateway accepts loopback hosts on the documented ports for local HTTP. For remote use terminate HTTPS at a trusted reverse proxy, preserve the expected Host, reject unexpected hosts, enforce HTTPS and set `AEGIS_PUBLIC_ORIGIN` to the exact origin such as `https://workspace.example.org` without a trailing slash. This activates the Secure, host-only `__Host-aegis` cookie. Restrict direct access to the upstream, limit request sizes and per-client login traffic, and suppress credentials, cookies and bodies in logs. Keep credentials out of source control. Docker administrators can inspect container settings and volumes. Restrict exports and backups. Revoke restored sessions after recovery.
+
+A private VM with persistent storage and an SSH tunnel is a possible small trial deployment. Before wider use, verify TLS and browser behavior in staging, configure least-privilege database roles, managed secrets, alerts and tested off-host recovery. Accounts are locally managed. There is no built-in MFA, enterprise SSO or email-based recovery. Validate performance under representative concurrency and collect independent, held-out labels before making production quality claims.
 
 ## Contributor
 

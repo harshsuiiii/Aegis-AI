@@ -18,6 +18,7 @@
 !apps/dashboard/app/**/*.tsx
 !apps/dashboard/app/**/*.ts
 !apps/dashboard/app/**/*.css
+!apps/dashboard/app/demo/sample.json
 !apps/dashboard/components/**/*.tsx
 !apps/dashboard/components/**/*.ts
 !datasets/refunds-dev-v1.jsonl

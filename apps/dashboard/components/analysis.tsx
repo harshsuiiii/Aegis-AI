@@ -24,7 +24,7 @@ type Result = {
 export function Diagnosis({ id }: { id: string }) {
   const result = useData<Result>("traces/" + id + "/analysis");
   const action = useAction<Proposal>();
-  const { go } = useWorkspace();
+  const { go, role } = useWorkspace();
   if (!result.data?.findings.length) return <Notice query={result} />;
   return (
     <section className="card pad stack">
@@ -41,6 +41,7 @@ export function Diagnosis({ id }: { id: string }) {
           View {action.data.status} proposal
         </button>
       ) : (
+        role !== "viewer" &&
         result.data.can_propose && (
           <button
             disabled={action.isPending}
@@ -55,7 +56,7 @@ export function Diagnosis({ id }: { id: string }) {
 }
 
 function ReviewCase({ item }: { item: Proposal }) {
-  const { go } = useWorkspace();
+  const { go, role } = useWorkspace();
   const action = useAction<Proposal>();
   const row = action.data || item;
   return (
@@ -80,7 +81,8 @@ function ReviewCase({ item }: { item: Proposal }) {
         <button onClick={() => go({ trace: row.trace_id })}>
           Source trace
         </button>
-        {row.status === "pending" &&
+        {role === "admin" &&
+          row.status === "pending" &&
           ["approve", "reject"].map((decision) => (
             <button
               key={decision}
